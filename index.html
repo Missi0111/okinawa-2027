@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>沖繩旅行 2027</title>
+<meta name="robots" content="noindex, nofollow">
 <meta name="theme-color" content="#f5f1ea" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#0f1511" media="(prefers-color-scheme: dark)">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -169,7 +170,7 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,te
 <script type="module">
 import {initializeApp} from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js';
 import {getAuth,signInAnonymously,onAuthStateChanged} from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js';
-import {initializeFirestore,persistentLocalCache,persistentMultipleTabManager,doc as fdoc,collection as fcol,onSnapshot as fsnap,setDoc,updateDoc,deleteDoc,deleteField,writeBatch} from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js';
+import {initializeFirestore,persistentLocalCache,persistentMultipleTabManager,doc as fdoc,collection as fcol,onSnapshot as fsnap,setDoc,updateDoc,deleteDoc,deleteField,writeBatch,getDocs,getDoc} from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js';
 import {firebaseConfig} from './firebase-config.js';
 {
 const DAYS=[['D1','二',27],['D2','三',28],['D3','四',29],['D4','五',30],['D5','六',1],['D6','日',2]];
@@ -180,6 +181,12 @@ const S={meta:{members:[],rate:0.21,days:[]},items:[],info:[],exp:[],todos:[],po
 let tab='plan',day=1,db=null,fs=null,canW=true,ready=false,slow=false,instBtn=null,empty=false,noCfg=false,deferred=null;
 const LS={get:k=>{try{return localStorage.getItem(k)}catch(e){return null}},set:(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}}};
 let me=LS.get('okinawa-me');
+const hk=(location.hash.match(/k=([a-f0-9]{24,64})/)||[])[1];
+if(hk){LS.set('okinawa-key',hk);history.replaceState(null,'',location.pathname)}
+const KEY=hk||LS.get('okinawa-key');
+const BASE='trips/'+KEY+'/';
+const shareUrl=()=>location.origin+location.pathname+'#k='+KEY;
+let noKey=!KEY;
 const standalone=matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;
 const isIOS=/iphone|ipad|ipod/i.test(navigator.userAgent);
 const $=s=>document.querySelector(s);
@@ -193,6 +200,7 @@ const go='<span class="go"><svg viewBox="0 0 8 14"><path d="M1 1l6 6-6 6" fill="
 const pin='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M12 21s7-6 7-12a7 7 0 10-14 0c0 6 7 12 7 12z"/><circle cx="12" cy="9" r="2.5"/></svg>';
 const tick='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
 function status(){
+  if(noKey)return '<div class="card setup"><b>請用秘密連結打開</b><p>這個 App 只給旅伴使用。請點旅伴群組裡的秘密連結，或把連結貼在下面。</p><div class="f" style="padding:12px 0 0"><label for="f_key">秘密連結</label><input id="f_key" type="text" placeholder="https://…#k=…" autocomplete="off"></div><button type="button" class="save" data-act="key">進入</button></div>';
   if(noCfg)return '<div class="card setup"><b>還差一步：設定 Firebase</b><p>請把 Firebase 的 firebaseConfig 貼進 firebase-config.js，上傳後重新整理。</p></div>';
   if(!ready&&!slow)return '<p class="note" style="margin:0 4px 12px">同步中…</p>';
   if(slow&&!ready)return '<div class="warn">目前離線，顯示的是手機裡暫存的資料。修改會在恢復網路後自動同步。</div>';
@@ -210,7 +218,8 @@ function vPlan(){
   const all=hot.length+car.length+S.todos.length,ok=hb+cb+td,p=frac(ok,all),C=2*Math.PI*56;
   const mac=[['住宿',hb,hot.length,'--coral'],['機票・包車',cb,car.length,'--g'],['待辦',td,S.todos.length,'--gd']];
   let h=top('2027 年 4 月 27 日出發','沖繩六天五夜');
-  if(empty&&ready)h+='<div class="card setup"><b>第一次使用：匯入行程資料</b><p>資料庫目前是空的。按下面按鈕，把原本整理好的行程、訂位、待辦和投票一次匯入（只需要做一次）。</p><button type="button" class="save" data-act="import">匯入資料</button></div>';
+  if(noKey)return h;
+  if(empty&&ready)h+='<div class="card setup"><b>還沒有資料</b><p>這個秘密連結底下目前沒有行程。請確認連結是否完整，或按下方＋開始新增。</p></div>';
   if(!standalone&&LS.get('okinawa-inst')!=='x')h+='<div class="card inst2"><img src="icons/icon-192.png" alt=""><div style="flex:1"><b>加到主畫面</b><p>'+(deferred?'安裝後就像一般 App，全螢幕開啟':isIOS?'點 Safari 下方的分享鍵，選「加入主畫面」':'點瀏覽器選單，選「加到主畫面」')+'</p></div>'+(deferred?'<button type="button" class="go2" data-act="install">安裝</button>':'')+'<button type="button" class="x" data-act="noinst" aria-label="關閉">×</button></div>';
   h+='<div class="card sum"><div class="ring"><svg viewBox="0 0 132 132"><circle cx="66" cy="66" r="56" fill="none" stroke="var(--cell2)" stroke-width="12"/><circle class="pr" cx="66" cy="66" r="56" fill="none" stroke="var(--g)" stroke-width="12" stroke-linecap="round" stroke-dasharray="'+C+'" stroke-dashoffset="'+C*(1-p)+'"/></svg><div><b>'+d+'</b><span>天後出發</span></div></div><div class="mac"><p style="font-size:13px;color:var(--sec)">準備進度 '+Math.round(p*100)+'%</p>'+mac.map(m=>'<div><p>'+m[0]+'<span>'+m[1]+' / '+m[2]+'</span></p><div class="bar"><i style="width:'+frac(m[1],m[2])*100+'%;background:var('+m[3]+')"></i></div></div>').join('')+'</div></div>';
   h+='<div class="week" role="toolbar" aria-label="選擇天數">'+DAYS.map((x,i)=>'<button class="day" aria-pressed="'+(day===i+1)+'" data-d="'+(i+1)+'"><small>週'+x[1]+'</small><b>'+x[2]+'</b><small>'+x[0]+'</small></button>').join('')+'</div>';
@@ -245,12 +254,13 @@ function vMoney(){
 }
 function vList(){
   const T=[...S.todos].sort((a,b)=>(a.done?1:0)-(b.done?1:0)||(a.order||0)-(b.order||0));
-  let h=top('出發前要搞定的事','清單')+'<div class="sh"><h2>待辦</h2><span>'+T.filter(t=>t.done).length+' / '+T.length+' 完成</span></div><div class="card ls">'+(T.length?T.map(t=>'<div class="r'+(t.done?' done':'')+'" data-e="todos" data-id="'+esc(t.id)+'"><button type="button" class="ck" role="checkbox" aria-label="完成" aria-checked="'+!!t.done+'" data-tg="'+esc(t.id)+'"'+(canW?'':' disabled')+'>'+tick+'</button><div class="m"><div class="t1">'+esc(t.text)+'</div>'+(t.who?'<div class="t2">'+esc(mem(t.who))+'</div>':'')+'</div></div>').join(''):'<p class="empty">沒有待辦</p>')+'</div>';
+  let h=top('出發前要搞定的事','清單')+(KEY&&!noKey?'<div class="card inst2" style="background:var(--sky)"><div style="flex:1"><b>邀請旅伴</b><p>把秘密連結傳到群組，旅伴點開就能一起編輯。不要公開貼出去。</p></div><button type="button" class="go2" data-act="share">複製連結</button></div>':'')+'<div class="sh"><h2>待辦</h2><span>'+T.filter(t=>t.done).length+' / '+T.length+' 完成</span></div><div class="card ls">'+(T.length?T.map(t=>'<div class="r'+(t.done?' done':'')+'" data-e="todos" data-id="'+esc(t.id)+'"><button type="button" class="ck" role="checkbox" aria-label="完成" aria-checked="'+!!t.done+'" data-tg="'+esc(t.id)+'"'+(canW?'':' disabled')+'>'+tick+'</button><div class="m"><div class="t1">'+esc(t.text)+'</div>'+(t.who?'<div class="t2">'+esc(mem(t.who))+'</div>':'')+'</div></div>').join(''):'<p class="empty">沒有待辦</p>')+'</div>';
   h+='<div class="sh"><h2>投票</h2>'+(can()?'<button type="button" data-act="poll">＋ 發起投票</button>':'')+'</div>';
   h+=S.polls.length?S.polls.map(p=>{const v=p.votes||{},vals=Object.values(v).filter(x=>x>=0),n=vals.length,mine=me?v[me]:undefined;return '<div class="card poll"><div class="hd"><div><b>'+esc(p.q)+'</b><div style="font-size:13px;color:var(--sec)">'+n+' 人已投'+(n?'：'+Object.keys(v).filter(k=>v[k]>=0).map(k=>esc(mem(k))).join('、'):'')+'</div></div>'+(can()?'<button type="button" class="more" data-e2="polls" data-id="'+esc(p.id)+'">編輯</button>':'')+'</div>'+(p.options||[]).map((o,i)=>{const c=vals.filter(x=>x===i).length;return '<button type="button" class="opt'+(mine===i?' me':'')+'" data-vote="'+esc(p.id)+'" data-i="'+i+'"><i style="width:'+(n?c/n*100:0)+'%"></i><span><span>'+esc(o)+'</span><span>'+c+' 票</span></span></button>'}).join('')+'</div>'}).join(''):'<div class="card"><p class="empty">還沒有投票</p></div>';
   return h;
 }
 function render(){
+  if(noKey&&tab!=='plan')tab='plan';
   document.querySelectorAll('#nav button[data-t]').forEach(b=>b.setAttribute('aria-current',b.dataset.t===tab?'page':'false'));
   $('#main').innerHTML={plan:vPlan,info:vInfo,money:vMoney,list:vList}[tab]();
 }
@@ -289,14 +299,15 @@ function openWho(){
   cur={coll:'who'};
   openSheet(bar('我是誰？')+'<p class="note" style="margin:0 4px 12px">選好之後，投票會算在你名下。只存在這支手機裡，可以隨時更換。</p><div class="who">'+S.meta.members.map(m=>'<button type="button" data-who="'+esc(m.id)+'" aria-pressed="'+(me===m.id)+'"><span class="av" style="background:var('+ci(m.id)+')">'+ini(m.id)+'</span>'+esc(m.name)+'</button>').join('')+'</div>');
 }
-async function doImport(btn){
-  btn.disabled=true;btn.textContent='匯入中…';
+async function migrate(){
+  // 一次性：把舊版（沒有秘密金鑰）放在最上層的資料搬到秘密路徑下
   try{
-    const seed=await (await fetch('seed.json')).json();
-    const b=writeBatch(fs);
-    for(const [c,docs] of Object.entries(seed))for(const [id,d] of Object.entries(docs))b.set(fdoc(fs,c,id),d);
-    await b.commit();empty=false;toast('匯入完成');render();
-  }catch(e){btn.disabled=false;btn.textContent='匯入資料';toast('匯入失敗：請確認 Firestore 規則已設定、網路正常。')}
+    const b=writeBatch(fs);let n=0;
+    const m=await getDoc(fdoc(fs,'trip','meta'));if(m.exists()){b.set(fdoc(fs,BASE+'trip/meta'),m.data());n++}
+    for(const c of ['items','info','expenses','todos','polls']){const q=await getDocs(fcol(fs,c));q.forEach(d=>{b.set(fdoc(fs,BASE+c+'/'+d.id),d.data());n++})}
+    if(n){await b.commit();toast('資料已搬到秘密連結底下')}
+    return n>0;
+  }catch(e){return false}
 }
 const close=()=>{$('#sheet').classList.remove('on');cur=null};
 const COL=c=>c==='exp'?'expenses':c;
@@ -337,21 +348,22 @@ $('#nav').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)
 $('#main').addEventListener('click',async e=>{
   const dd=e.target.closest('.day');if(dd){day=+dd.dataset.d;return render()}
   const a=e.target.closest('[data-act]');
-  if(a){e.preventDefault();const t=a.dataset.act;if(t==='meta')return openMeta();if(t==='poll')return open('polls');if(t==='who')return openWho();if(t==='import')return doImport(a);if(t==='noinst'){LS.set('okinawa-inst','x');return render()}if(t==='install'&&deferred){deferred.prompt();deferred=null;return render()}}
+  if(a){e.preventDefault();const t=a.dataset.act;if(t==='meta')return openMeta();if(t==='poll')return open('polls');if(t==='who')return openWho();if(t==='key'){const v=($('#f_key')?.value||'').match(/([a-f0-9]{24,64})/);if(!v)return toast('連結不完整，請重新複製');LS.set('okinawa-key',v[1]);return location.replace(location.pathname)}if(t==='share'){try{await navigator.clipboard.writeText(shareUrl());toast('已複製秘密連結')}catch(e){toast(shareUrl())}return}if(t==='noinst'){LS.set('okinawa-inst','x');return render()}if(t==='install'&&deferred){deferred.prompt();deferred=null;return render()}}
   const tg=e.target.closest('[data-tg]');
   if(tg){if(!db||!canW)return;const on=tg.getAttribute('aria-checked')!=='true';tg.setAttribute('aria-checked',on);try{await db.doc('todos/'+tg.dataset.tg).update({done:on})}catch(err){tg.setAttribute('aria-checked',!on)}return}
   const v=e.target.closest('[data-vote]');
-  if(v){if(!db)return;if(!me)return openWho();const p=S.polls.find(x=>x.id===v.dataset.vote);const i=+v.dataset.i;try{await updateDoc(fdoc(fs,'polls',p.id),{['votes.'+me]:p.votes?.[me]===i?deleteField():i})}catch(err){toast('投票失敗，請再試一次。')}return}
+  if(v){if(!db)return;if(!me)return openWho();const p=S.polls.find(x=>x.id===v.dataset.vote);const i=+v.dataset.i;try{await updateDoc(fdoc(fs,BASE+'polls/'+p.id),{['votes.'+me]:p.votes?.[me]===i?deleteField():i})}catch(err){toast('投票失敗，請再試一次。')}return}
   const p2=e.target.closest('[data-e2]');if(p2)return open('polls',p2.dataset.id);
   if(e.target.closest('a'))return;
   const c=e.target.closest('[data-e]');if(c)open(c.dataset.e,c.dataset.id);
 });
 function wrap(){
   const snapDoc=s=>({id:s.id,exists:s.exists(),data:()=>s.data(),metadata:s.metadata});
-  const D=path=>{const r=fdoc(fs,path);return{set:o=>setDoc(r,o),update:o=>updateDoc(r,o),delete:()=>deleteDoc(r),onSnapshot:(f,e)=>fsnap(r,{includeMetadataChanges:true},x=>f(snapDoc(x)),e)}};
-  return{doc:D,collection:c=>({doc:id=>{const r=id?fdoc(fs,c,id):fdoc(fcol(fs,c));return D(r.path)},onSnapshot:(f,e)=>fsnap(fcol(fs,c),q=>f({docs:q.docs.map(snapDoc)}),e)})};
+  const D=path=>{const r=fdoc(fs,path.startsWith(BASE)?path:BASE+path);return{set:o=>setDoc(r,o),update:o=>updateDoc(r,o),delete:()=>deleteDoc(r),onSnapshot:(f,e)=>fsnap(r,{includeMetadataChanges:true},x=>f(snapDoc(x)),e)}};
+  return{doc:D,collection:c=>({doc:id=>{const r=id?fdoc(fs,BASE+c,id):fdoc(fcol(fs,BASE+c));return D(r.path)},onSnapshot:(f,e)=>fsnap(fcol(fs,BASE+c),q=>f({docs:q.docs.map(snapDoc)}),e)})};
 }
 async function boot(){
+  if(noKey){render();return}
   if(!firebaseConfig?.apiKey||!firebaseConfig?.projectId){noCfg=true;render();return}
   const t=setTimeout(()=>{slow=true;render()},10000);
   try{
@@ -361,15 +373,16 @@ async function boot(){
     await new Promise(res=>{const u=onAuthStateChanged(auth,x=>{if(x){u();res()}});signInAnonymously(auth).catch(()=>res())});
   }catch(e){clearTimeout(t);slow=true;render();return}
   db=wrap();
+  let tried=false;
   const done=()=>{ready=true;slow=false;clearTimeout(t);render()};
-  db.doc('trip/meta').onSnapshot(s=>{if(s.exists)S.meta={members:[],rate:0.21,days:[],...s.data()};if(!s.metadata.fromCache){empty=!s.exists;done()}else render()},()=>{clearTimeout(t);slow=true;render()});
+  db.doc('trip/meta').onSnapshot(s=>{if(s.exists)S.meta={members:[],rate:0.21,days:[],...s.data()};if(!s.metadata.fromCache){if(!s.exists&&!tried){tried=true;migrate().then(ok=>{if(!ok){empty=true;done()}});return}empty=!s.exists;done()}else render()},()=>{clearTimeout(t);slow=true;render()});
   [['items','items'],['info','info'],['expenses','exp'],['todos','todos'],['polls','polls']].forEach(([c,k])=>db.collection(c).onSnapshot(q=>{S[k]=q.docs.map(d=>({id:d.id,...d.data()}));render()},()=>{}));
 }
 addEventListener('beforeinstallprompt',e=>{e.preventDefault();deferred=e;render()});
 if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});
 const TABS=['plan','info','money','list'];
 tab=TABS.includes(location.hash.slice(1))?location.hash.slice(1):'plan';
-window.addEventListener('hashchange',()=>{const h=location.hash.slice(1);if(TABS.includes(h)){tab=h;render()}});
+window.addEventListener('hashchange',()=>{const k=(location.hash.match(/k=([a-f0-9]{24,64})/)||[])[1];if(k){LS.set('okinawa-key',k);return location.replace(location.pathname)}const h=location.hash.slice(1);if(TABS.includes(h)){tab=h;render()}});
 render();boot();
 }
 </script>
