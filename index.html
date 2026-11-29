@@ -218,7 +218,7 @@ label.save{display:grid;place-items:center}
 .vfoot span{font:800 14px Nunito,sans-serif;opacity:.8;font-variant-numeric:tabular-nums}
 .vfoot .vd{background:none;color:#ff8a6b}
 .vfoot button:disabled{opacity:.3}
-.seg{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px;background:light-dark(var(--cell2),#161d18);border-radius:999px;padding:4px;margin:0 0 16px}
+.seg{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px;background:light-dark(var(--cell2),#161d18);border-radius:999px;padding:4px;margin:0 0 16px}
 .seg button{border:0;background:none;border-radius:999px;min-height:40px;font-size:14px;font-weight:800;color:var(--sec);cursor:pointer;white-space:nowrap}
 .seg button[aria-selected=true]{background:light-dark(var(--cell),#2c3830);color:var(--ink);box-shadow:var(--sh)}
 .note2{padding:16px 18px;font-size:14px;line-height:1.6}
@@ -361,7 +361,7 @@ function vMoney(){
   h+='<div class="sh"><h2>花費明細</h2><span>'+E.length+' 筆</span></div><div class="card ls">'+(E.length?E.map(e=>'<div class="r" data-e="exp" data-id="'+esc(e.id)+'"><span class="av" style="background:var('+ci(e.payer)+')">'+ini(e.payer)+'</span><div class="m"><div class="t1">'+esc(e.title)+'</div><div class="t2">'+esc(mem(e.payer))+' 先付・'+(e.among||[]).length+' 人分'+(e.day?'・D'+esc(e.day):'')+'</div></div><span class="v">'+(e.cur==='JPY'?'¥'+(+e.amount).toLocaleString():money(e.amount))+'</span></div>').join(''):'<p class="empty">還沒有花費，誰先付錢就按＋記一筆</p>')+'</div>';
   return h;
 }
-let seg=['todo','pack','note'].includes(LS.get('okinawa-seg'))?LS.get('okinawa-seg'):'todo';
+let seg=['todo','poll','pack','note'].includes(LS.get('okinawa-seg'))?LS.get('okinawa-seg'):'todo';
 const packed=()=>{try{return new Set(JSON.parse(LS.get('okinawa-pack')||'[]'))}catch(e){return new Set()}};
 const openN=new Set();
 const chev='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg>';
@@ -391,14 +391,19 @@ function vNotes(){
   const N=[...S.notes].sort((a,b)=>(a.order||0)-(b.order||0));
   return N.length?N.map((n,i)=>'<details class="nc" data-nid="'+esc(n.id)+'"'+(openN.has(n.id)?' open':'')+'><summary><span class="ni" style="background:var('+PAL[i%PAL.length]+')">'+esc(n.icon||'📌')+'</span><b>'+esc(n.title)+'</b>'+chev+'</summary><div class="nb">'+md(n.body)+(can()?'<div class="nf"><button type="button" class="more" data-e2="notes" data-id="'+esc(n.id)+'">編輯</button></div>':'')+'</div></details>').join(''):'<div class="card"><p class="empty">還沒有須知，按下方＋新增</p></div>';
 }
+function vPolls(){
+  let h='<div class="sh"><h2>投票</h2>'+(can()?'<button type="button" data-act="poll">＋ 發起投票</button>':'')+'</div>';
+  h+=S.polls.length?S.polls.map(p=>{const v=p.votes||{},vals=Object.values(v).filter(x=>x>=0),n=vals.length,mine=me?v[me]:undefined;return '<div class="card poll"><div class="hd"><div><b>'+esc(p.q)+'</b><div style="font-size:13px;color:var(--sec)">'+n+' 人已投'+(n?'：'+Object.keys(v).filter(k=>v[k]>=0).map(k=>esc(mem(k))).join('、'):'')+'</div></div>'+(can()?'<button type="button" class="more" data-e2="polls" data-id="'+esc(p.id)+'">編輯</button>':'')+'</div>'+(p.options||[]).map((o,i)=>{const c=vals.filter(x=>x===i).length;return '<button type="button" class="opt'+(mine===i?' me':'')+'" data-vote="'+esc(p.id)+'" data-i="'+i+'"><i style="width:'+(n?c/n*100:0)+'%"></i><span><span>'+esc(o)+'</span><span>'+c+' 票</span></span></button>'}).join('')+'</div>'}).join(''):'<div class="card"><p class="empty">還沒有投票。想決定住哪、吃哪，就發起一個。</p></div>';
+  return h;
+}
+
 function vList(){
   const T=[...S.todos].sort((a,b)=>(a.done?1:0)-(b.done?1:0)||(a.order||0)-(b.order||0));
-  let h=top('出發前要搞定的事','清單')+'<div class="seg" role="tablist" aria-label="清單分類">'+[['todo','待辦・投票'],['pack','行李'],['note','須知']].map(([k,l])=>'<button type="button" role="tab" aria-selected="'+(seg===k)+'" data-seg="'+k+'">'+l+'</button>').join('')+'</div>';
+  let h=top('出發前要搞定的事','清單')+'<div class="seg" role="tablist" aria-label="清單分類">'+[['todo','待辦'],['poll','投票'],['pack','行李'],['note','須知']].map(([k,l])=>'<button type="button" role="tab" aria-selected="'+(seg===k)+'" data-seg="'+k+'">'+l+'</button>').join('')+'</div>';
   if(seg==='pack')return h+vPack();
   if(seg==='note')return h+vNotes();
+  if(seg==='poll')return h+vPolls();
   h+=(KEY&&!noKey?'<div class="card inst2" style="background:var(--sky)"><div style="flex:1"><b>邀請旅伴</b><p>把秘密連結傳到群組，旅伴點開就能一起編輯。不要公開貼出去。</p></div><button type="button" class="go2" data-act="share">複製連結</button></div>':'')+'<div class="sh"><h2>待辦</h2><span>'+T.filter(t=>t.done).length+' / '+T.length+' 完成</span></div><div class="card ls">'+(T.length?T.map(t=>'<div class="r'+(t.done?' done':'')+'" data-e="todos" data-id="'+esc(t.id)+'"><button type="button" class="ck" role="checkbox" aria-label="完成" aria-checked="'+!!t.done+'" data-tg="'+esc(t.id)+'"'+(canW?'':' disabled')+'>'+tick+'</button><div class="m"><div class="t1">'+esc(t.text)+'</div>'+(t.who?'<div class="t2">'+esc(mem(t.who))+'</div>':'')+'</div></div>').join(''):'<p class="empty">沒有待辦</p>')+'</div>';
-  h+='<div class="sh"><h2>投票</h2>'+(can()?'<button type="button" data-act="poll">＋ 發起投票</button>':'')+'</div>';
-  h+=S.polls.length?S.polls.map(p=>{const v=p.votes||{},vals=Object.values(v).filter(x=>x>=0),n=vals.length,mine=me?v[me]:undefined;return '<div class="card poll"><div class="hd"><div><b>'+esc(p.q)+'</b><div style="font-size:13px;color:var(--sec)">'+n+' 人已投'+(n?'：'+Object.keys(v).filter(k=>v[k]>=0).map(k=>esc(mem(k))).join('、'):'')+'</div></div>'+(can()?'<button type="button" class="more" data-e2="polls" data-id="'+esc(p.id)+'">編輯</button>':'')+'</div>'+(p.options||[]).map((o,i)=>{const c=vals.filter(x=>x===i).length;return '<button type="button" class="opt'+(mine===i?' me':'')+'" data-vote="'+esc(p.id)+'" data-i="'+i+'"><i style="width:'+(n?c/n*100:0)+'%"></i><span><span>'+esc(o)+'</span><span>'+c+' 票</span></span></button>'}).join('')+'</div>'}).join(''):'<div class="card"><p class="empty">還沒有投票</p></div>';
   return h;
 }
 let dragging=false,pendR=false;
@@ -609,7 +614,7 @@ $('#sheet').addEventListener('click',async e=>{
   }
 });
 document.addEventListener('keydown',e=>{const on=$('#viewer').classList.contains('on');if(e.key==='Escape'){if(on)closeV();else close()}if(on&&e.key==='ArrowLeft'&&V.i>0){V.i--;showDoc()}if(on&&e.key==='ArrowRight'&&V.i<V.list.length-1){V.i++;showDoc()}});
-$('#nav').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.fab)return open({plan:'items',info:'info',money:'exp',list:{todo:'todos',pack:'pack',note:'notes'}[seg]}[tab]);tab=b.dataset.t;location.hash=tab;render();$('#main').scrollTop=0});
+$('#nav').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.fab)return open({plan:'items',info:'info',money:'exp',list:{todo:'todos',poll:'polls',pack:'pack',note:'notes'}[seg]}[tab]);tab=b.dataset.t;location.hash=tab;render();$('#main').scrollTop=0});
 $('#main').addEventListener('click',async e=>{
   const ds=e.target.closest('[data-slide]');if(ds){const sl=$('#slides');slideIdx=+ds.dataset.slide;sl.scrollTo({left:slideIdx*sl.clientWidth,behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'});document.querySelectorAll('.dots button').forEach((b,k)=>b.setAttribute('aria-current',k===slideIdx));return}
   if(e.target.closest('[data-grip]'))return;
