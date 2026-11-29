@@ -175,7 +175,7 @@ import {firebaseConfig} from './firebase-config.js';
 {
 const DAYS=[['D1','二',27],['D2','三',28],['D3','四',29],['D4','五',30],['D5','六',1],['D6','日',2]];
 const PAL=['--lime','--peach','--lilac','--sky','--butter'];
-const KIND={flight:['航班','--lilac','<path d="M10 14l-6 2 1 2 6-1 3 5h2l-1-6 6-3a1.5 1.5 0 00-1-3l-6 2-5-6H7l2 7z" fill="currentColor"/>'],hotel:['住宿','--peach','<path d="M3 18V7M3 14h18v4M21 14v-2a3 3 0 00-3-3h-7v5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><circle cx="7" cy="11.5" r="1.8" fill="currentColor"/>'],car:['交通','--lime','<path d="M4 16V9a3 3 0 013-3h10a3 3 0 013 3v7zM4 12h16M7 16v2M17 16v2" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>'],other:['其他','--butter','<path d="M12 8v5M12 16.5v.01" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/><circle cx="12" cy="12" r="8.5" fill="none" stroke="currentColor" stroke-width="2"/>']};
+const KIND={flight:['航班','--lilac','<path d="M10 14l-6 2 1 2 6-1 3 5h2l-1-6 6-3a1.5 1.5 0 00-1-3l-6 2-5-6H7l2 7z" fill="currentColor"/>'],hotel:['住宿','--peach','<path d="M3 18V7M3 14h18v4M21 14v-2a3 3 0 00-3-3h-7v5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><circle cx="7" cy="11.5" r="1.8" fill="currentColor"/>'],car:['交通','--lime','<path d="M4 16V9a3 3 0 013-3h10a3 3 0 013 3v7zM4 12h16M7 16v2M17 16v2" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>'],food:['餐廳','--sky','<path d="M7 3v8M5 3v5a2 2 0 004 0V3M7 11v10M16 3c-2 0-3 2.5-3 6 0 2 1 3 3 3v9M16 3v18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>'],other:['其他','--butter','<path d="M12 8v5M12 16.5v.01" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/><circle cx="12" cy="12" r="8.5" fill="none" stroke="currentColor" stroke-width="2"/>']};
 const ST=['已訂','待訂','考慮中','—'];
 const S={meta:{members:[],rate:0.21,days:[]},items:[],info:[],exp:[],todos:[],polls:[]};
 let tab='plan',day=1,db=null,fs=null,canW=true,ready=false,slow=false,instBtn=null,empty=false,noCfg=false,deferred=null;
@@ -229,11 +229,11 @@ function vPlan(){
   return h;
 }
 function vInfo(){
-  let h=top('航班・住宿・交通','訂位資訊');
+  let h=top('航班・住宿・交通・餐廳','訂位資訊');
   for(const k of Object.keys(KIND)){
     const L=S.info.filter(x=>x.kind===k).sort((a,b)=>(a.order||0)-(b.order||0));
     if(!L.length)continue;
-    h+='<div class="sh"><h2>'+KIND[k][0]+'</h2><span>'+L.filter(x=>x.status==='已訂').length+' / '+L.length+' 已訂</span></div>'+L.map(x=>'<div class="it tint" style="background:var('+KIND[k][1]+')" data-e="info" data-id="'+esc(x.id)+'"><span class="ic"><svg viewBox="0 0 24 24">'+KIND[k][2]+'</svg></span><div class="m"><b>'+esc(x.title)+'</b>'+(x.when?'<div class="meta"><span style="background:var(--cell)">'+esc(x.when)+'</span></div>':'')+(x.detail?'<p style="color:var(--ink);opacity:.75">'+esc(x.detail)+'</p>':'')+(url(x.link)?'<a class="link" style="color:var(--ink)" target="_blank" rel="noopener" href="'+url(x.link)+'">'+esc(x.link.replace(/^https:\/\/(www\.)?/,'').replace(/\/$/,'').slice(0,40))+' ↗</a>':'')+'</div>'+(x.status&&x.status!=='—'?'<span class="pill'+(x.status==='已訂'?' ok':x.status==='考慮中'?' mid':'')+'">'+esc(x.status)+'</span>':'')+'</div>').join('');
+    h+='<div class="sh"><h2>'+KIND[k][0]+'</h2><span>'+L.filter(x=>x.status==='已訂').length+' / '+L.length+' 已訂</span></div>'+L.map(x=>'<div class="it tint" style="background:var('+KIND[k][1]+')" data-e="info" data-id="'+esc(x.id)+'"><span class="ic"><svg viewBox="0 0 24 24">'+KIND[k][2]+'</svg></span><div class="m"><b>'+esc(x.title)+'</b>'+(x.when?'<div class="meta"><span style="background:var(--cell)">'+esc(x.when)+'</span></div>':'')+(x.detail?'<p style="color:var(--ink);opacity:.75">'+esc(x.detail)+'</p>':'')+(x.place?'<a class="link" style="color:var(--ink);margin-right:12px" target="_blank" rel="noopener" href="https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(x.place)+'">'+pin+esc(x.place)+'</a>':'')+(url(x.link)?'<a class="link" style="color:var(--ink)" target="_blank" rel="noopener" href="'+url(x.link)+'">'+esc(x.link.replace(/^https:\/\/(www\.)?/,'').replace(/\/$/,'').slice(0,40))+' ↗</a>':'')+'</div>'+(x.status&&x.status!=='—'?'<span class="pill'+(x.status==='已訂'?' ok':x.status==='考慮中'?' mid':'')+'">'+esc(x.status)+'</span>':'')+'</div>').join('');
   }
   return S.info.length?h:h+'<div class="card"><p class="empty">還沒有資料，按下方＋新增</p></div>';
 }
@@ -266,7 +266,7 @@ function render(){
 }
 const F={
   items:[['day','天數','select',DAYS.map((d,i)=>[i+1,d[0]+'・'+(i<4?'4':'5')+'/'+d[2]+' 週'+d[1]])],['title','名稱'],['time','時間','text','例 09:30，可空白'],['dur','停留','text','例 3 小時'],['place','地圖搜尋','text','Google Map 關鍵字'],['note','備註','area']],
-  info:[['kind','類別','select',Object.entries(KIND).map(([k,v])=>[k,v[0]])],['title','名稱'],['when','日期／時間'],['status','狀態','select',ST.map(s=>[s,s])],['detail','細節','area'],['link','連結','text','https://']],
+  info:[['kind','類別','select',Object.entries(KIND).map(([k,v])=>[k,v[0]])],['title','名稱'],['when','日期／時間','text','例 4/28 18:00'],['status','狀態','select',ST.map(s=>[s,s])],['place','地圖搜尋','text','Google Map 關鍵字，例 暖暮 那覇'],['detail','細節','area'],['link','連結','text','訂位網址 https://']],
   exp:[['title','項目'],['amount','金額','number'],['cur','幣別','select',[['JPY','日圓 JPY'],['TWD','台幣 TWD']]],['payer','誰先付','select',()=>S.meta.members.map(m=>[m.id,m.name])],['among','誰要分','chips'],['day','第幾天','select',[['','—'],...DAYS.map((d,i)=>[i+1,d[0]])]]],
   todos:[['text','待辦事項'],['who','負責人','select',()=>[['','未指派'],...S.meta.members.map(m=>[m.id,m.name])]]],
   polls:[['q','問題'],['opts','選項（一行一個）','area']]
