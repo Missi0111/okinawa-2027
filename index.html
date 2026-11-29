@@ -76,13 +76,23 @@ h1{margin:0;font-size:30px;font-weight:900;line-height:1.1;letter-spacing:-.01em
 .ic svg{width:22px;height:22px}
 .pill{flex:none;font-size:13px;font-weight:800;padding:4px 11px;border-radius:999px;white-space:nowrap;background:var(--cell);color:var(--coral)}
 .pill.ok{color:var(--g)}.pill.mid{color:var(--sec)}
-.hero{border-radius:28px;padding:22px;color:#fff;background:var(--gd);margin-bottom:12px;position:relative;overflow:hidden}
+.hero{border-radius:28px;padding:22px 0 14px;color:#fff;background:var(--gd);margin-bottom:12px;position:relative;overflow:hidden}
 .hero::after{content:"";position:absolute;right:-60px;top:-60px;width:200px;height:200px;border-radius:50%;background:radial-gradient(circle,#45d08b55,transparent 70%)}
 .hero .row{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;position:relative}
 .hero span{font-size:13px;opacity:.8;font-weight:700}
 .hero b{display:block;font-size:clamp(23px,7vw,32px);font-weight:900;white-space:nowrap;font-variant-numeric:tabular-nums;letter-spacing:-.01em}
 .hero p{margin:12px 0 0;font-size:13px;opacity:.85;position:relative}
 .hero a{color:#fff;font-weight:800}
+.slides{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;position:relative;z-index:1}
+.slides::-webkit-scrollbar{display:none}
+.slide{flex:0 0 100%;scroll-snap-align:start;padding:0 22px}
+.slide .tag{display:inline-block;font-size:12px;font-weight:800;padding:2px 9px;border-radius:999px;background:#ffffff1f;margin-bottom:10px;opacity:1}
+.conv{width:100%;margin-top:2px;background:#ffffff1f;border:0;border-radius:12px;color:#fff;font:900 clamp(20px,6vw,26px)/1.2 Nunito,sans-serif;padding:6px 12px;min-height:44px;font-variant-numeric:tabular-nums}
+.conv::placeholder{color:#ffffff80}
+.conv:focus-visible{outline:2px solid #fff;outline-offset:2px}
+.dots{display:flex;gap:6px;justify-content:center;margin-top:12px;position:relative;z-index:1}
+.dots button{width:7px;height:7px;padding:0;border:0;border-radius:4px;background:#ffffff59;cursor:pointer;transition:width .2s,background .2s}
+.dots button[aria-current=true]{width:20px;background:#fff}
 .ls .r{display:flex;align-items:center;gap:12px;padding:13px 18px;position:relative}
 .ls .r+.r::before{content:"";position:absolute;top:0;left:18px;right:18px;border-top:1px solid var(--sep)}
 .ls .r[data-e]{cursor:pointer}
@@ -178,7 +188,7 @@ const PAL=['--lime','--peach','--lilac','--sky','--butter'];
 const KIND={flight:['航班','--lilac','<path d="M10 14l-6 2 1 2 6-1 3 5h2l-1-6 6-3a1.5 1.5 0 00-1-3l-6 2-5-6H7l2 7z" fill="currentColor"/>'],hotel:['住宿','--peach','<path d="M3 18V7M3 14h18v4M21 14v-2a3 3 0 00-3-3h-7v5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><circle cx="7" cy="11.5" r="1.8" fill="currentColor"/>'],car:['交通','--lime','<path d="M4 16V9a3 3 0 013-3h10a3 3 0 013 3v7zM4 12h16M7 16v2M17 16v2" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>'],food:['餐廳','--sky','<path d="M7 3v8M5 3v5a2 2 0 004 0V3M7 11v10M16 3c-2 0-3 2.5-3 6 0 2 1 3 3 3v9M16 3v18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>'],other:['其他','--butter','<path d="M12 8v5M12 16.5v.01" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/><circle cx="12" cy="12" r="8.5" fill="none" stroke="currentColor" stroke-width="2"/>']};
 const ST=['已訂','待訂','考慮中','—'];
 const S={meta:{members:[],rate:0.21,days:[]},items:[],info:[],exp:[],todos:[],polls:[]};
-let tab='plan',day=1,db=null,fs=null,canW=true,ready=false,slow=false,instBtn=null,empty=false,noCfg=false,deferred=null;
+let slideIdx=0,convVal='',tab='plan',day=1,db=null,fs=null,canW=true,ready=false,slow=false,instBtn=null,empty=false,noCfg=false,deferred=null;
 const LS={get:k=>{try{return localStorage.getItem(k)}catch(e){return null}},set:(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}}};
 let me=LS.get('okinawa-me');
 const hk=(location.hash.match(/k=([a-f0-9]{24,64})/)||[])[1];
@@ -238,14 +248,18 @@ function vInfo(){
   return S.info.length?h:h+'<div class="card"><p class="empty">還沒有資料，按下方＋新增</p></div>';
 }
 function vMoney(){
-  const M=S.meta.members,net={};M.forEach(m=>net[m.id]=0);
+  const M=S.meta.members,net={},paid={};M.forEach(m=>{net[m.id]=0;paid[m.id]=0});
   let tot=0;
-  for(const e of S.exp){const v=twd(e),among=(e.among||[]).filter(i=>i in net);if(!among.length||!(v>0))continue;tot+=v;if(e.payer in net)net[e.payer]+=v;among.forEach(i=>net[i]-=v/among.length)}
+  for(const e of S.exp){const v=twd(e),among=(e.among||[]).filter(i=>i in net);if(!among.length||!(v>0))continue;tot+=v;if(e.payer in net){net[e.payer]+=v;paid[e.payer]+=v}among.forEach(i=>net[i]-=v/among.length)}
   const mx=Math.max(1,...M.map(m=>Math.abs(net[m.id])));
   const cr=M.filter(m=>net[m.id]>1).map(m=>({id:m.id,v:net[m.id]})).sort((a,b)=>b.v-a.v),de=M.filter(m=>net[m.id]<-1).map(m=>({id:m.id,v:-net[m.id]})).sort((a,b)=>b.v-a.v),tr=[];
   for(let i=0,j=0;i<de.length&&j<cr.length;){const x=Math.min(de[i].v,cr[j].v);tr.push([de[i].id,cr[j].id,x]);de[i].v-=x;cr[j].v-=x;if(de[i].v<1)i++;if(cr[j].v<1)j++}
   
-  let h=top('誰先付、誰該還','分帳')+'<div class="hero"><div class="row"><div><span>總花費</span><b>'+money(tot)+'</b></div><div><span>平均每人</span><b>'+money(M.length?tot/M.length:0)+'</b></div></div><p>1 JPY = '+esc(S.meta.rate)+' TWD'+(can()?'・<a href="#" data-act="meta">修改匯率與成員</a>':'')+'</p></div>';
+  const myN=me&&me in net?net[me]:null,myTr=tr.filter(t=>t[0]===me||t[1]===me),open_=tr.reduce((a,t)=>a+t[2],0),rate=+S.meta.rate||0;
+  const s1=myN===null?'<span class="tag">我的收支</span><div><span>還不知道你是誰</span><b style="font-size:22px">先選「我是誰」</b></div><p><a href="#" data-act="who">點這裡選擇</a></p>':'<span class="tag">我的收支・'+esc(mem(me))+'</span><div class="row"><div><span>我先付了</span><b>'+money(paid[me])+'</b></div><div><span>'+(myN>1?'我可收回':myN<-1?'我還要付':'我的帳')+'</span><b>'+(myN>1?'+'+money(myN):myN<-1?money(-myN):'已打平')+'</b></div></div><p>'+(myTr.length?'有 '+myTr.length+' 筆轉帳跟你有關，見下方結算建議':'沒有跟你有關的轉帳')+'</p>';
+  const s2='<span class="tag">待結清</span><div class="row"><div><span>待轉帳</span><b>'+tr.length+' 筆</b></div><div><span>未結清金額</span><b>'+money(open_)+'</b></div></div><p>'+(tr.length?'照下方「結算建議」轉完就結清了':'目前大家都打平')+'</p>';
+  const s3='<span class="tag">匯率換算</span><div class="row"><div><span>日幣 ¥</span><input id="conv" class="conv" type="text" inputmode="decimal" placeholder="輸入金額" autocomplete="off" aria-label="日幣金額" value="'+esc(convVal)+'"></div><div><span>約台幣</span><b id="convOut">'+money((parseFloat(convVal)||0)*rate)+'</b></div></div><p>1 JPY = '+esc(S.meta.rate)+' TWD'+(can()?'・<a href="#" data-act="meta">修改匯率與成員</a>':'')+'</p>';
+  let h=top('誰先付、誰該還','分帳')+'<div class="hero"><div class="slides" id="slides">'+[s1,s2,s3].map(x=>'<div class="slide">'+x+'</div>').join('')+'</div><div class="dots" role="tablist">'+['我的收支','待結清','匯率換算'].map((l,i)=>'<button type="button" aria-label="'+l+'" aria-current="'+(i===slideIdx)+'" data-slide="'+i+'"></button>').join('')+'</div></div>';
   h+='<div class="sh"><h2>結算建議</h2><span>'+tr.length+' 筆轉帳</span></div><div class="card ls">'+(tr.length?tr.map(t=>'<div class="r"><span class="av" style="background:var('+ci(t[0])+')">'+ini(t[0])+'</span><div class="m"><div class="t1">'+esc(mem(t[0]))+'</div><div class="t2">轉給 '+esc(mem(t[1]))+'</div></div><span class="v">'+money(t[2])+'</span></div>').join(''):'<p class="empty">目前大家都打平</p>')+'</div>';
   h+='<div class="sh"><h2>每人收支</h2><span>綠色＝別人要還他</span></div><div class="card ls">'+M.map(m=>{const v=net[m.id],w=Math.abs(v)/mx*50;return '<div class="r bal"><span class="t1">'+esc(m.name)+'</span><div class="trk"><i style="left:'+(v<0?50-w:50)+'%;width:'+w+'%;background:'+(v<0?'var(--coral)':'var(--g)')+'"></i></div><span class="v" style="text-align:right;font-size:14px;color:'+(Math.abs(v)<1?'var(--sec)':v<0?'var(--coral)':'var(--g)')+'">'+(Math.abs(v)<1?'0':(v<0?'−':'+')+Math.round(Math.abs(v)).toLocaleString())+'</span></div>'}).join('')+'</div>';
   const E=[...S.exp].sort((a,b)=>(b.ts||0)-(a.ts||0));
@@ -263,6 +277,8 @@ function render(){
   if(noKey&&tab!=='plan')tab='plan';
   document.querySelectorAll('#nav button[data-t]').forEach(b=>b.setAttribute('aria-current',b.dataset.t===tab?'page':'false'));
   $('#main').innerHTML={plan:vPlan,info:vInfo,money:vMoney,list:vList}[tab]();
+  const sl=$('#slides');
+  if(sl){sl.scrollLeft=slideIdx*sl.clientWidth;let raf=0;sl.addEventListener('scroll',()=>{cancelAnimationFrame(raf);raf=requestAnimationFrame(()=>{const i=Math.round(sl.scrollLeft/Math.max(1,sl.clientWidth));if(i!==slideIdx){slideIdx=i;document.querySelectorAll('.dots button').forEach((b,k)=>b.setAttribute('aria-current',k===i))}})},{passive:true})}
 }
 const F={
   items:[['day','天數','select',DAYS.map((d,i)=>[i+1,d[0]+'・'+(i<4?'4':'5')+'/'+d[2]+' 週'+d[1]])],['title','名稱'],['time','時間','text','例 09:30，可空白'],['dur','停留','text','例 3 小時'],['place','地圖搜尋','text','Google Map 關鍵字'],['note','備註','area']],
@@ -346,6 +362,7 @@ $('#sheet').addEventListener('click',async e=>{
 document.addEventListener('keydown',e=>{if(e.key==='Escape')close()});
 $('#nav').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.fab)return open({plan:'items',info:'info',money:'exp',list:'todos'}[tab]);tab=b.dataset.t;location.hash=tab;render();$('#main').scrollTop=0});
 $('#main').addEventListener('click',async e=>{
+  const ds=e.target.closest('[data-slide]');if(ds){const sl=$('#slides');slideIdx=+ds.dataset.slide;sl.scrollTo({left:slideIdx*sl.clientWidth,behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'});document.querySelectorAll('.dots button').forEach((b,k)=>b.setAttribute('aria-current',k===slideIdx));return}
   const dd=e.target.closest('.day');if(dd){day=+dd.dataset.d;return render()}
   const a=e.target.closest('[data-act]');
   if(a){e.preventDefault();const t=a.dataset.act;if(t==='meta')return openMeta();if(t==='poll')return open('polls');if(t==='who')return openWho();if(t==='key'){const v=($('#f_key')?.value||'').match(/([a-f0-9]{24,64})/);if(!v)return toast('連結不完整，請重新複製');LS.set('okinawa-key',v[1]);return location.replace(location.pathname)}if(t==='share'){try{await navigator.clipboard.writeText(shareUrl());toast('已複製秘密連結')}catch(e){toast(shareUrl())}return}if(t==='noinst'){LS.set('okinawa-inst','x');return render()}if(t==='install'&&deferred){deferred.prompt();deferred=null;return render()}}
@@ -362,6 +379,7 @@ function wrap(){
   const D=path=>{const r=fdoc(fs,path.startsWith(BASE)?path:BASE+path);return{set:o=>setDoc(r,o),update:o=>updateDoc(r,o),delete:()=>deleteDoc(r),onSnapshot:(f,e)=>fsnap(r,{includeMetadataChanges:true},x=>f(snapDoc(x)),e)}};
   return{doc:D,collection:c=>({doc:id=>{const r=id?fdoc(fs,BASE+c,id):fdoc(fcol(fs,BASE+c));return D(r.path)},onSnapshot:(f,e)=>fsnap(fcol(fs,BASE+c),q=>f({docs:q.docs.map(snapDoc)}),e)})};
 }
+$('#main').addEventListener('input',e=>{if(e.target.id!=='conv')return;convVal=e.target.value.replace(/[^0-9.]/g,'');const o=$('#convOut');if(o)o.textContent=money((parseFloat(convVal)||0)*(+S.meta.rate||0))});
 async function boot(){
   if(noKey){render();return}
   if(!firebaseConfig?.apiKey||!firebaseConfig?.projectId){noCfg=true;render();return}
