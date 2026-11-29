@@ -162,6 +162,36 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,te
 .setup{padding:22px}
 .setup b{font-size:18px;font-weight:900}
 .setup p{margin:8px 0 0;color:var(--sec);font-size:15px}
+.att{display:flex;gap:6px;margin-top:10px}
+.att button{flex:none;width:48px;height:60px;border-radius:10px;border:0;padding:0;background:var(--cell) center/cover no-repeat;cursor:pointer;box-shadow:0 1px 4px #4a3b1f1f;font:800 12px Nunito,sans-serif;color:var(--sec);display:grid;place-items:center}
+.docs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px 10px;padding:14px}
+.doc{border:0;background:none;padding:0;cursor:pointer;text-align:left;display:flex;flex-direction:column;gap:6px;color:var(--ink)}
+.doc i{display:grid;place-items:center;aspect-ratio:3/4;border-radius:14px;background:var(--cell2) center/cover no-repeat;font:900 13px Nunito,sans-serif;color:var(--sec);font-style:normal}
+.doc b{font-size:13px;font-weight:800;line-height:1.3;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
+.doc small{display:flex;align-items:center;gap:5px;font-size:11px;font-weight:700;color:var(--sec);margin-top:-4px}
+.doc small::before{content:"";width:8px;height:8px;border-radius:50%;background:var(--k,var(--cell2));flex:none}
+.doc.up i{background:none;border:2px dashed var(--sep);color:var(--g)}
+.doc.up i svg{width:26px;height:26px}
+.doc.up b{color:var(--g)}
+label.save{display:grid;place-items:center}
+#upst{margin-top:12px;text-align:center;font-weight:800;color:var(--g);font-size:15px}
+.viewer{position:fixed;inset:0;z-index:11;background:#0b120ef5;color:#fff;display:none;flex-direction:column}
+.viewer.on{display:flex}
+.vbar{display:flex;align-items:center;gap:12px;padding:max(12px,env(safe-area-inset-top)) 16px 12px}
+.vbar div{flex:1}
+.vbar b{display:block;font-size:17px;font-weight:800;line-height:1.3}
+.vbar small{font-size:13px;opacity:.7}
+.vbar button,.vfoot button,.vfoot a{border:0;border-radius:999px;background:#ffffff1f;color:#fff;cursor:pointer;font:800 14px "Nunito","Noto Sans TC",sans-serif;min-height:40px;padding:0 16px;display:inline-grid;place-items:center;text-decoration:none}
+.vbar button{width:40px;padding:0}
+.vbody{flex:1;overflow:auto;display:grid;place-items:center;padding:0 12px;touch-action:pan-x pan-y pinch-zoom}
+.vbody img{max-width:100%;border-radius:8px;cursor:zoom-in;background:#fff}
+.vbody.z{place-items:start}.vbody.z img{max-width:none;width:220%;cursor:zoom-out}
+.vbody .pages{display:flex;flex-direction:column;gap:10px;align-items:center;align-self:start;padding-bottom:12px}.vbody canvas{border-radius:8px;background:#fff;max-width:100%}
+.vbody iframe{width:100%;height:100%;border:0;border-radius:8px;background:#fff}
+.vfoot{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:12px 16px max(14px,env(safe-area-inset-bottom))}
+.vfoot span{font:800 14px Nunito,sans-serif;opacity:.8;font-variant-numeric:tabular-nums}
+.vfoot .vd{background:none;color:#ff8a6b}
+.vfoot button:disabled{opacity:.3}
 .toast{position:fixed;left:50%;bottom:110px;transform:translateX(-50%);max-width:92%;background:var(--gd);color:#fff;padding:12px 18px;border-radius:16px;font-size:14px;font-weight:700;z-index:10;display:none}.toast.on{display:block}
 </style>
 </head>
@@ -176,6 +206,7 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,te
 <button data-t="list"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7l2 2 3.5-3.5M4 16l2 2 3.5-3.5M13 8h7M13 17h7"/></svg>清單</button>
 </nav>
 </div>
+<div class="viewer" id="viewer" role="dialog" aria-modal="true" aria-label="單據"><div class="vbar"><div><b id="vt"></b><small id="vs"></small></div><button type="button" data-v="close" aria-label="關閉"><svg width="14" height="14" viewBox="0 0 14 14"><path d="M2 2l10 10M12 2L2 12" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg></button></div><div class="vbody" id="vb"></div><div class="vfoot"><div style="display:flex;gap:8px;align-items:center"><button type="button" data-v="prev" aria-label="上一張">‹</button><span id="vn"></span><button type="button" data-v="next" aria-label="下一張">›</button></div><div style="display:flex;gap:8px"><a id="vo" target="_blank" rel="noopener">開啟原檔</a><button type="button" class="vd" data-v="del">刪除</button></div></div></div>
 <div class="sheet" id="sheet" role="dialog" aria-modal="true"><form class="pane" id="pane"></form></div>
 <script type="module">
 import {initializeApp} from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js';
@@ -187,7 +218,7 @@ const DAYS=[['D1','二',27],['D2','三',28],['D3','四',29],['D4','五',30],['D5
 const PAL=['--lime','--peach','--lilac','--sky','--butter'];
 const KIND={flight:['航班','--lilac','<path d="M10 14l-6 2 1 2 6-1 3 5h2l-1-6 6-3a1.5 1.5 0 00-1-3l-6 2-5-6H7l2 7z" fill="currentColor"/>'],hotel:['住宿','--peach','<path d="M3 18V7M3 14h18v4M21 14v-2a3 3 0 00-3-3h-7v5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><circle cx="7" cy="11.5" r="1.8" fill="currentColor"/>'],car:['交通','--lime','<path d="M4 16V9a3 3 0 013-3h10a3 3 0 013 3v7zM4 12h16M7 16v2M17 16v2" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>'],food:['餐廳','--sky','<path d="M7 3v8M5 3v5a2 2 0 004 0V3M7 11v10M16 3c-2 0-3 2.5-3 6 0 2 1 3 3 3v9M16 3v18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>'],other:['其他','--butter','<path d="M12 8v5M12 16.5v.01" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/><circle cx="12" cy="12" r="8.5" fill="none" stroke="currentColor" stroke-width="2"/>']};
 const ST=['已訂','待訂','考慮中','—'];
-const S={meta:{members:[],rate:0.21,days:[]},items:[],info:[],exp:[],todos:[],polls:[]};
+const S={meta:{members:[],rate:0.21,days:[]},items:[],info:[],exp:[],todos:[],polls:[],docs:[]};
 let slideIdx=0,convVal='',tab='plan',day=1,db=null,fs=null,canW=true,ready=false,slow=false,instBtn=null,empty=false,noCfg=false,deferred=null;
 const LS={get:k=>{try{return localStorage.getItem(k)}catch(e){return null}},set:(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}}};
 let me=LS.get('okinawa-me');
@@ -238,14 +269,28 @@ function vPlan(){
   h+=L.length?L.map((x,i)=>'<div class="it" data-e="items" data-id="'+esc(x.id)+'"><span class="dot" style="background:var('+PAL[i%PAL.length]+')">'+(i+1)+'</span><div class="m"><b>'+esc(x.title)+'</b>'+(x.time||x.dur?'<div class="meta">'+(x.time?'<span>'+esc(x.time)+'</span>':'')+(x.dur?'<span>'+esc(x.dur)+'</span>':'')+'</div>':'')+(x.note?'<p>'+esc(x.note)+'</p>':'')+(x.place?'<a class="link" target="_blank" rel="noopener" href="https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(x.place)+'">'+pin+esc(x.place)+'</a>':'')+'</div>'+(can()?go:'')+'</div>').join(''):'<div class="card"><p class="empty">這天還沒有安排，按下方＋新增</p></div>';
   return h;
 }
+const plus='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>';
+const KO=Object.keys(KIND);
+const bk=d=>S.info.find(x=>x.id===d.infoId);
+const dKind=d=>bk(d)?.kind||d.kind||'other';
+const dLabel=d=>bk(d)?.title||d.title||KIND[dKind(d)]?.[0]||'單據';
+const dSort=(a,b)=>KO.indexOf(dKind(a))-KO.indexOf(dKind(b))||(bk(a)?.order||0)-(bk(b)?.order||0)||(a.ts||0)-(b.ts||0);
+const thumb=d=>d.thumb&&/^data:image\/jpeg;base64,[A-Za-z0-9+/=]+$/.test(d.thumb)?'background-image:url('+d.thumb+')':'';
+const tile=(d,g)=>'<button type="button" class="doc" data-doc="'+esc(d.id)+'" data-g="'+esc(g)+'" style="--k:var('+KIND[dKind(d)][1]+')"><i style="'+thumb(d)+'">'+(d.type==='pdf'?'PDF':'')+'</i><b>'+esc(dLabel(d))+'</b><small>'+esc(KIND[dKind(d)][0])+'</small></button>';
+const docsOf=id=>S.docs.filter(d=>d.infoId===id).sort(dSort);
+const att=id=>{const L=docsOf(id);return L.length?'<div class="att">'+L.slice(0,4).map((d,i)=>'<button type="button" data-doc="'+esc(d.id)+'" data-g="'+esc(id)+'" aria-label="單據 '+(i+1)+'" style="'+thumb(d)+'">'+(i===3&&L.length>4?'+'+(L.length-3):d.type==='pdf'&&!d.thumb?'PDF':'')+'</button>').join('')+'</div>':''};
 function vInfo(){
   let h=top('航班・住宿・交通・餐廳','訂位資訊');
   for(const k of Object.keys(KIND)){
     const L=S.info.filter(x=>x.kind===k).sort((a,b)=>(a.order||0)-(b.order||0));
     if(!L.length)continue;
-    h+='<div class="sh"><h2>'+KIND[k][0]+'</h2><span>'+L.filter(x=>x.status==='已訂').length+' / '+L.length+' 已訂</span></div>'+L.map(x=>'<div class="it tint" style="background:var('+KIND[k][1]+')" data-e="info" data-id="'+esc(x.id)+'"><span class="ic"><svg viewBox="0 0 24 24">'+KIND[k][2]+'</svg></span><div class="m"><b>'+esc(x.title)+'</b>'+(x.when?'<div class="meta"><span style="background:var(--cell)">'+esc(x.when)+'</span></div>':'')+(x.detail?'<p style="color:var(--ink);opacity:.75">'+esc(x.detail)+'</p>':'')+(x.place?'<a class="link" style="color:var(--ink);margin-right:12px" target="_blank" rel="noopener" href="https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(x.place)+'">'+pin+esc(x.place)+'</a>':'')+(url(x.link)?'<a class="link" style="color:var(--ink)" target="_blank" rel="noopener" href="'+url(x.link)+'">'+esc(x.link.replace(/^https:\/\/(www\.)?/,'').replace(/\/$/,'').slice(0,40))+' ↗</a>':'')+'</div>'+(x.status&&x.status!=='—'?'<span class="pill'+(x.status==='已訂'?' ok':x.status==='考慮中'?' mid':'')+'">'+esc(x.status)+'</span>':'')+'</div>').join('');
+    h+='<div class="sh"><h2>'+KIND[k][0]+'</h2><span>'+L.filter(x=>x.status==='已訂').length+' / '+L.length+' 已訂</span></div>'+L.map(x=>'<div class="it tint" style="background:var('+KIND[k][1]+')" data-e="info" data-id="'+esc(x.id)+'"><span class="ic"><svg viewBox="0 0 24 24">'+KIND[k][2]+'</svg></span><div class="m"><b>'+esc(x.title)+'</b>'+(x.when?'<div class="meta"><span style="background:var(--cell)">'+esc(x.when)+'</span></div>':'')+(x.detail?'<p style="color:var(--ink);opacity:.75">'+esc(x.detail)+'</p>':'')+(x.place?'<a class="link" style="color:var(--ink);margin-right:12px" target="_blank" rel="noopener" href="https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(x.place)+'">'+pin+esc(x.place)+'</a>':'')+(url(x.link)?'<a class="link" style="color:var(--ink)" target="_blank" rel="noopener" href="'+url(x.link)+'">'+esc(x.link.replace(/^https:\/\/(www\.)?/,'').replace(/\/$/,'').slice(0,40))+' ↗</a>':'')+att(x.id)+'</div>'+(x.status&&x.status!=='—'?'<span class="pill'+(x.status==='已訂'?' ok':x.status==='考慮中'?' mid':'')+'">'+esc(x.status)+'</span>':'')+'</div>').join('');
   }
-  return S.info.length?h:h+'<div class="card"><p class="empty">還沒有資料，按下方＋新增</p></div>';
+  if(!S.info.length)h+='<div class="card"><p class="empty">還沒有資料，按下方＋新增</p></div>';
+  if(noKey)return h;
+  const D=[...S.docs].sort(dSort);
+  h+='<div class="sh"><h2>單據</h2><span>'+D.length+' 份</span></div><div class="card docs">'+(can()?'<button type="button" class="doc up" data-act="up"><i>'+plus+'</i><b>上傳單據</b><small style="visibility:hidden">.</small></button>':'')+D.map(d=>tile(d,'all')).join('')+'</div>'+(D.length?'':'<p class="note">訂房確認信、餐廳收據，拍照、截圖或 PDF 都可以上傳。</p>');
+  return h;
 }
 function vMoney(){
   const M=S.meta.members,net={},paid={};M.forEach(m=>{net[m.id]=0;paid[m.id]=0});
@@ -305,7 +350,7 @@ function open(coll,id){
   const x=id?{...(src.find(d=>d.id===id)||{})}:{day,kind:'other',cur:'JPY',status:'待訂',payer:S.meta.members[0]?.id};
   if(coll==='polls'&&x.options)x.opts=x.options.join('\n');
   cur={coll,id,x};
-  openSheet(bar((id?'編輯':'新增')+TT[coll])+'<div class="card">'+F[coll].map(f=>field(f,x[f[0]])).join('')+'</div><button class="save" type="submit">儲存</button>'+(id?'<button type="button" class="delb" data-act="del">刪除此'+TT[coll]+'</button>':''));
+  openSheet(bar((id?'編輯':'新增')+TT[coll])+'<div class="card">'+F[coll].map(f=>field(f,x[f[0]])).join('')+'</div>'+(coll==='info'?(id?'<div class="sh"><h2>單據</h2><button type="button" data-act="up">＋ 上傳單據</button></div>'+(docsOf(id).length?'<div class="card docs">'+docsOf(id).map(d=>tile(d,id)).join('')+'</div>':'<p class="note">還沒有單據</p>'):'<p class="note">儲存後就能上傳這筆訂位的單據。</p>'):'')+'<button class="save" type="submit">儲存</button>'+(id?'<button type="button" class="delb" data-act="del">刪除此'+TT[coll]+'</button>':''));
 }
 function openMeta(){
   cur={coll:'meta'};
@@ -315,6 +360,89 @@ function openWho(){
   cur={coll:'who'};
   openSheet(bar('我是誰？')+'<p class="note" style="margin:0 4px 12px">選好之後，投票會算在你名下。只存在這支手機裡，可以隨時更換。</p><div class="who">'+S.meta.members.map(m=>'<button type="button" data-who="'+esc(m.id)+'" aria-pressed="'+(me===m.id)+'"><span class="av" style="background:var('+ci(m.id)+')">'+ini(m.id)+'</span>'+esc(m.name)+'</button>').join('')+'</div>');
 }
+function openUp(infoId){
+  if(!db)return toast('還在連線，請稍等一下。');
+  cur={coll:'up'};
+  const opt=KO.map(k=>{const L=S.info.filter(x=>x.kind===k).sort((a,b)=>(a.order||0)-(b.order||0));return L.length?'<optgroup label="'+esc(KIND[k][0])+'">'+L.map(x=>'<option value="'+esc(x.id)+'"'+(x.id===infoId?' selected':'')+'>'+esc(x.title)+'</option>').join('')+'</optgroup>':''}).join('');
+  openSheet(bar('上傳單據')+'<div class="card"><div class="f"><label for="f_bk">屬於哪一筆訂位</label><select id="f_bk" name="bk"><option value="">不指定</option>'+opt+'</select></div><div class="f"><label for="f_dt">說明（可空白）</label><input id="f_dt" name="dt" type="text" placeholder="例 確認信第 1 頁" autocomplete="off"></div></div><p class="note">可以一次選多張照片、截圖或 PDF。照片會自動壓縮，傳上來後每個旅伴都看得到。</p><label class="save" for="f_file">選擇檔案</label><input id="f_file" type="file" accept="image/*,application/pdf" multiple hidden><div id="upst" role="status"></div>');
+}
+const b64=blob=>new Promise((res,rej)=>{const r=new FileReader();r.onload=()=>res(String(r.result).split(',')[1]);r.onerror=rej;r.readAsDataURL(blob)});
+function loadImg(f){return new Promise((res,rej)=>{const u=URL.createObjectURL(f),i=new Image();i.onload=()=>res(i);i.onerror=()=>rej(new Error('img'));i.src=u})}
+function shrink(img,max,q){const k=Math.min(1,max/Math.max(img.naturalWidth,img.naturalHeight)),c=document.createElement('canvas');c.width=Math.round(img.naturalWidth*k);c.height=Math.round(img.naturalHeight*k);const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);x.drawImage(img,0,0,c.width,c.height);return new Promise(r=>c.toBlob(r,'image/jpeg',q))}
+async function prep(f){
+  if(f.type==='application/pdf'||/\.pdf$/i.test(f.name)){if(f.size>8e6)throw new Error('big');let thumb='';try{pdfjs=pdfjs||await import(PJ+'pdf.min.mjs');pdfjs.GlobalWorkerOptions.workerSrc=PJ+'pdf.worker.min.mjs';const pg=await (await pdfjs.getDocument({data:new Uint8Array(await f.arrayBuffer())}).promise).getPage(1),v1=pg.getViewport({scale:1}),vp=pg.getViewport({scale:360/v1.width}),c=document.createElement('canvas');c.width=vp.width;c.height=vp.height;await pg.render({canvasContext:c.getContext('2d'),viewport:vp}).promise;thumb='data:image/jpeg;base64,'+await b64(await new Promise(r=>c.toBlob(r,'image/jpeg',.72)))}catch(e){}return{type:'pdf',mime:'application/pdf',data:await b64(f),thumb}}
+  const img=await loadImg(f);let max=2400,q=.85,bl;
+  for(;;){bl=await shrink(img,max,q);if(bl.size<1.6e6||max<=1200)break;max-=400;q-=.05}
+  return{type:'image',mime:'image/jpeg',data:await b64(bl),thumb:'data:image/jpeg;base64,'+await b64(await shrink(img,360,.72))};
+}
+const CH=700000,PJ='https://cdn.jsdelivr.net/npm/pdfjs-dist@4.4.168/build/';let pdfjs=null;
+async function putDoc(p,meta){
+  const ref=fdoc(fcol(fs,BASE+'docs')),n=Math.ceil(p.data.length/CH),b=writeBatch(fs);
+  for(let i=0;i<n;i++)b.set(fdoc(fs,ref.path+'/parts/'+i),{d:p.data.slice(i*CH,(i+1)*CH)});
+  b.set(ref,{...meta,type:p.type,mime:p.mime,thumb:p.thumb,parts:n,size:Math.round(p.data.length*.75),ts:Date.now(),by:me||''});
+  return Promise.race([b.commit(),new Promise(r=>setTimeout(()=>r('slow'),90000))]);
+}
+async function upload(files){
+  const st=$('#upst'),bkId=$('#f_bk')?.value||'',dt=($('#f_dt')?.value||'').trim(),B=S.info.find(x=>x.id===bkId);
+  let ok=0,slow=false;
+  for(const [i,f] of [...files].entries()){
+    st.textContent='上傳中 '+(i+1)+' / '+files.length+'…';
+    try{const p=await prep(f);const r=await putDoc(p,{infoId:bkId,kind:B?.kind||'other',title:dt||f.name.replace(/\.[^.]+$/,'')});if(r==='slow')slow=true;ok++}
+    catch(e){toast(e?.message==='big'?f.name+' 超過 8MB，請改傳截圖':e?.code==='permission-denied'?'沒有寫入權限：請檢查 Firestore 規則。':f.name+' 上傳失敗，請再試一次')}
+  }
+  if(ok){close();toast(slow?'網路較慢，單據會在背景繼續上傳':'已上傳 '+ok+' 份單據')}else st.textContent='';
+}
+$('#pane').addEventListener('change',e=>{if(e.target.id==='f_file'&&e.target.files.length)upload(e.target.files)});
+const blobs={},bytes={};
+async function pdfPages(d,u8,vb){
+  pdfjs=pdfjs||await import(PJ+'pdf.min.mjs');
+  pdfjs.GlobalWorkerOptions.workerSrc=PJ+'pdf.worker.min.mjs';
+  const pdf=await pdfjs.getDocument({data:u8.slice()}).promise,w=Math.min(vb.clientWidth-24,900),box=document.createElement('div');box.className='pages';
+  vb.innerHTML='';vb.append(box);
+  for(let i=1;i<=pdf.numPages;i++){if(V.list[V.i]!==d)return;const pg=await pdf.getPage(i),v1=pg.getViewport({scale:1}),sc=w/v1.width*Math.min(2.5,devicePixelRatio||1),vp=pg.getViewport({scale:sc}),c=document.createElement('canvas');c.width=vp.width;c.height=vp.height;c.style.width=w+'px';c.setAttribute('aria-label','第 '+i+' 頁');await pg.render({canvasContext:c.getContext('2d'),viewport:vp}).promise;box.append(c)}
+}
+async function getUrl(d){
+  if(blobs[d.id])return blobs[d.id];
+  const q=await getDocs(fcol(fs,BASE+'docs/'+d.id+'/parts'));
+  const s=q.docs.sort((a,b)=>+a.id-+b.id).map(x=>x.data().d).join('');
+  if(!s)throw new Error('empty');
+  const bin=atob(s),u=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)u[i]=bin.charCodeAt(i);
+  bytes[d.id]=u;
+  return blobs[d.id]=URL.createObjectURL(new Blob([u],{type:d.mime||'image/jpeg'}));
+}
+let V={list:[],i:0};
+async function showDoc(){
+  const d=V.list[V.i],vb=$('#vb');if(!d)return closeV();
+  const B=bk(d);
+  $('#vt').textContent=dLabel(d);
+  $('#vs').textContent=[KIND[dKind(d)][0],B&&d.title&&d.title!==B.title?d.title:'',d.by?mem(d.by)+' 上傳':''].filter(x=>x&&x!=='—').join('・');
+  $('#vn').textContent=(V.i+1)+' / '+V.list.length;
+  document.querySelector('[data-v=prev]').disabled=V.i===0;document.querySelector('[data-v=next]').disabled=V.i===V.list.length-1;
+  const del=document.querySelector('[data-v=del]');del.hidden=!can();delete del.dataset.sure;del.textContent='刪除';
+  const o=$('#vo');o.removeAttribute('href');o.textContent=d.type==='pdf'?'開啟 PDF':'開啟原檔';
+  vb.classList.remove('z');vb.innerHTML='<p style="opacity:.7">載入中…</p>';
+  try{
+    const u=await getUrl(d);if(V.list[V.i]!==d)return;
+    o.href=u;o.download=dLabel(d)+(d.type==='pdf'?'.pdf':'.jpg');
+    if(d.type==='pdf'){try{await pdfPages(d,bytes[d.id],vb)}catch(e){vb.innerHTML='<iframe title="'+esc(dLabel(d))+'" src="'+u+'"></iframe>'}}
+    else vb.innerHTML='<img alt="'+esc(dLabel(d))+'" src="'+u+'">';
+  }catch(e){vb.innerHTML='<p style="opacity:.7">'+(navigator.onLine?'載入失敗，請再試一次':'離線中，連上網路後再打開')+'</p>'}
+}
+function openDoc(id,g){const L=g==='all'?[...S.docs].sort(dSort):docsOf(g);V={list:L,i:Math.max(0,L.findIndex(d=>d.id===id))};$('#viewer').classList.add('on');showDoc()}
+const closeV=()=>{$('#viewer').classList.remove('on');$('#vb').innerHTML=''};
+$('#viewer').addEventListener('click',async e=>{
+  const b=e.target.closest('[data-v]');
+  if(e.target.tagName==='IMG'){$('#vb').classList.toggle('z');return}
+  if(!b)return;const v=b.dataset.v;
+  if(v==='close')return closeV();
+  if(v==='prev'&&V.i>0){V.i--;return showDoc()}
+  if(v==='next'&&V.i<V.list.length-1){V.i++;return showDoc()}
+  if(v==='del'){
+    if(!b.dataset.sure){b.dataset.sure=1;b.textContent='再按一次確定';return}
+    const d=V.list[V.i];
+    try{const q=await getDocs(fcol(fs,BASE+'docs/'+d.id+'/parts'));const w=writeBatch(fs);q.docs.forEach(x=>w.delete(x.ref));w.delete(fdoc(fs,BASE+'docs/'+d.id));await w.commit();V.list.splice(V.i,1);if(V.i>=V.list.length)V.i--;toast('已刪除單據');showDoc()}catch(err){toast('刪除失敗，請再試一次。')}
+  }
+});
 async function migrate(){
   // 一次性：把舊版（沒有秘密金鑰）放在最上層的資料搬到秘密路徑下
   try{
@@ -353,19 +481,22 @@ $('#pane').addEventListener('submit',save);
 $('#sheet').addEventListener('click',async e=>{
   const a=e.target.closest('[data-act]');
   if(e.target.id==='sheet'||a?.dataset.act==='close')return close();
+  if(a?.dataset.act==='up'){const id=cur?.coll==='info'?cur.id:'';return openUp(id)}
+  const dc=e.target.closest('[data-doc]');if(dc){close();return openDoc(dc.dataset.doc,dc.dataset.g)}
   const w=e.target.closest('[data-who]');if(w){me=w.dataset.who;LS.set('okinawa-me',me);close();render();return toast('你好，'+mem(me))}
   if(a?.dataset.act==='del'&&cur?.id){
     if(a.dataset.sure){try{await db.collection(COL(cur.coll)).doc(cur.id).delete();close()}catch(err){toast('刪除失敗，請再試一次。')}}
     else{a.dataset.sure=1;a.textContent='再按一次確定刪除'}
   }
 });
-document.addEventListener('keydown',e=>{if(e.key==='Escape')close()});
+document.addEventListener('keydown',e=>{const on=$('#viewer').classList.contains('on');if(e.key==='Escape'){if(on)closeV();else close()}if(on&&e.key==='ArrowLeft'&&V.i>0){V.i--;showDoc()}if(on&&e.key==='ArrowRight'&&V.i<V.list.length-1){V.i++;showDoc()}});
 $('#nav').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.fab)return open({plan:'items',info:'info',money:'exp',list:'todos'}[tab]);tab=b.dataset.t;location.hash=tab;render();$('#main').scrollTop=0});
 $('#main').addEventListener('click',async e=>{
   const ds=e.target.closest('[data-slide]');if(ds){const sl=$('#slides');slideIdx=+ds.dataset.slide;sl.scrollTo({left:slideIdx*sl.clientWidth,behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'});document.querySelectorAll('.dots button').forEach((b,k)=>b.setAttribute('aria-current',k===slideIdx));return}
   const dd=e.target.closest('.day');if(dd){day=+dd.dataset.d;return render()}
   const a=e.target.closest('[data-act]');
-  if(a){e.preventDefault();const t=a.dataset.act;if(t==='meta')return openMeta();if(t==='poll')return open('polls');if(t==='who')return openWho();if(t==='key'){const v=($('#f_key')?.value||'').match(/([a-f0-9]{24,64})/);if(!v)return toast('連結不完整，請重新複製');LS.set('okinawa-key',v[1]);return location.replace(location.pathname)}if(t==='share'){try{await navigator.clipboard.writeText(shareUrl());toast('已複製秘密連結')}catch(e){toast(shareUrl())}return}if(t==='noinst'){LS.set('okinawa-inst','x');return render()}if(t==='install'&&deferred){deferred.prompt();deferred=null;return render()}}
+  if(a){e.preventDefault();const t=a.dataset.act;if(t==='meta')return openMeta();if(t==='poll')return open('polls');if(t==='up')return openUp('');if(t==='who')return openWho();if(t==='key'){const v=($('#f_key')?.value||'').match(/([a-f0-9]{24,64})/);if(!v)return toast('連結不完整，請重新複製');LS.set('okinawa-key',v[1]);return location.replace(location.pathname)}if(t==='share'){try{await navigator.clipboard.writeText(shareUrl());toast('已複製秘密連結')}catch(e){toast(shareUrl())}return}if(t==='noinst'){LS.set('okinawa-inst','x');return render()}if(t==='install'&&deferred){deferred.prompt();deferred=null;return render()}}
+  const dc=e.target.closest('[data-doc]');if(dc)return openDoc(dc.dataset.doc,dc.dataset.g);
   const tg=e.target.closest('[data-tg]');
   if(tg){if(!db||!canW)return;const on=tg.getAttribute('aria-checked')!=='true';tg.setAttribute('aria-checked',on);try{await db.doc('todos/'+tg.dataset.tg).update({done:on})}catch(err){tg.setAttribute('aria-checked',!on)}return}
   const v=e.target.closest('[data-vote]');
@@ -394,7 +525,7 @@ async function boot(){
   let tried=false;
   const done=()=>{ready=true;slow=false;clearTimeout(t);render()};
   db.doc('trip/meta').onSnapshot(s=>{if(s.exists)S.meta={members:[],rate:0.21,days:[],...s.data()};if(!s.metadata.fromCache){if(!s.exists&&!tried){tried=true;migrate().then(ok=>{if(!ok){empty=true;done()}});return}empty=!s.exists;done()}else render()},()=>{clearTimeout(t);slow=true;render()});
-  [['items','items'],['info','info'],['expenses','exp'],['todos','todos'],['polls','polls']].forEach(([c,k])=>db.collection(c).onSnapshot(q=>{S[k]=q.docs.map(d=>({id:d.id,...d.data()}));render()},()=>{}));
+  [['items','items'],['info','info'],['expenses','exp'],['todos','todos'],['polls','polls'],['docs','docs']].forEach(([c,k])=>db.collection(c).onSnapshot(q=>{S[k]=q.docs.map(d=>({id:d.id,...d.data()}));render()},()=>{}));
 }
 addEventListener('beforeinstallprompt',e=>{e.preventDefault();deferred=e;render()});
 if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});
