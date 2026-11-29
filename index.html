@@ -66,10 +66,30 @@ h1{margin:0;font-size:30px;font-weight:900;line-height:1.1;letter-spacing:-.01em
 .grip{flex:none;align-self:center;width:36px;height:48px;margin:-8px -8px -8px 0;border:0;border-radius:12px;background:none;color:var(--sec);display:grid;place-items:center;cursor:grab;touch-action:none;-webkit-user-select:none;user-select:none}
 .grip svg{width:16px;height:16px}
 .grip:hover{background:var(--cell2)}
-.plist .it{position:relative;will-change:transform}
-@media(prefers-reduced-motion:no-preference){.plist.on .it:not(.drag){transition:transform .22s cubic-bezier(.2,.8,.2,1)}}
-.plist .it.drag{z-index:5;box-shadow:0 14px 34px light-dark(#3b2f1a38,#000a);cursor:grabbing}
-.plist .it.drag .grip{cursor:grabbing;background:var(--cell2);color:var(--ink)}
+[data-dl]>*{position:relative}
+@media(prefers-reduced-motion:no-preference){[data-dl].on>*:not(.drag){transition:transform .22s cubic-bezier(.2,.8,.2,1)}}
+.drag{z-index:5;box-shadow:0 14px 34px light-dark(#3b2f1a38,#000a)!important;cursor:grabbing}
+.drag .grip{cursor:grabbing;background:var(--cell2);color:var(--ink)}
+.ls .r.drag{background:var(--cell);border-radius:16px}
+.ls .r.drag::before,.ls .r.drag+.r::before{display:none}
+.ls .r .grip{margin:-10px -12px -10px 0}
+.nc summary .grip{margin:-8px -4px -8px 0}
+.it.tint .grip{margin-right:-8px}
+.poll .hdr{display:flex;align-items:center;gap:2px;flex:none;margin:-6px -10px 0 0}
+.poll .hdr .grip{margin:0}
+.orow .grip{width:32px;height:44px;margin:0}
+.orow.drag{background:var(--cell2)}
+.tdl{padding-bottom:6px}
+.tdl .dlh{display:flex;align-items:center;gap:8px;padding:14px 18px 6px;font-size:13px;color:var(--sec)}
+.tdl .dlh b{font-weight:800;letter-spacing:.02em}
+.tdl .dlh span{margin-left:auto;font:800 12px Nunito,sans-serif}
+.tdl .dlh i{width:8px;height:8px;border-radius:50%;background:var(--sep)}
+.tdl .dlh[data-p=high] i{background:var(--coral)}
+.tdl .dlh[data-p=mid] i{background:var(--g)}
+.tdl .dlh[data-p=high] b{color:var(--coral)}
+.tdl .dlh+.r::before{display:none}
+.tdl .r+.dlh{margin-top:4px;border-top:1px solid var(--sep)}
+.chips.pri label[data-p=high]:has(input:checked){background:var(--coral)}
 body.dragging,body.dragging *{-webkit-user-select:none;user-select:none;cursor:grabbing}
 .dot{flex:none;width:46px;height:46px;border-radius:50%;display:grid;place-items:center;font-size:17px;font-weight:900}
 .it .m{flex:1}
@@ -312,6 +332,7 @@ const ci=id=>PAL[Math.max(0,S.meta.members.findIndex(m=>m.id===id))%PAL.length];
 const sortI=(a,b)=>a.time&&b.time&&a.time!==b.time?(a.time<b.time?-1:1):(a.order||0)-(b.order||0);
 // 拖曳過的那天依 pos 排；沒拖曳過的照時間
 const dayList=d=>{const L=S.items.filter(x=>+x.day===d);return [...L.filter(x=>x.pos!=null).sort((a,b)=>a.pos-b.pos),...L.filter(x=>x.pos==null).sort(sortI)]};
+const dgrip=(n=2)=>n>1&&can()?'<button type="button" class="grip" data-grip aria-label="拖曳調整順序（也可用上下鍵）">'+grip+'</button>':'';
 const grip='<svg viewBox="0 0 16 16" fill="currentColor"><circle cx="5.5" cy="3.5" r="1.5"/><circle cx="10.5" cy="3.5" r="1.5"/><circle cx="5.5" cy="8" r="1.5"/><circle cx="10.5" cy="8" r="1.5"/><circle cx="5.5" cy="12.5" r="1.5"/><circle cx="10.5" cy="12.5" r="1.5"/></svg>';
 const frac=(a,b)=>b?Math.min(1,a/b):0;
 function vPlan(){
@@ -329,11 +350,12 @@ function vPlan(){
   const L=dayList(day);
   const dt=esc(S.meta.days[day-1]||'第 '+day+' 天');
   h+='<div class="sh"><h2>'+(can()?'<button type="button" class="dt" data-act="dayt" aria-label="編輯每日標題">'+dt+'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h4L19 9l-4-4L4 16z"/><path d="M13.5 6.5l4 4"/></svg></button>':dt)+'</h2><span>'+(day<5?'4':'5')+'/'+DAYS[day-1][2]+'・'+L.length+' 站</span></div>';
-  h+=L.length?'<div class="plist">'+L.map((x,i)=>'<div class="it" data-e="items" data-id="'+esc(x.id)+'"><span class="dot" style="background:var('+PAL[i%PAL.length]+')">'+(i+1)+'</span><div class="m"><b>'+esc(x.title)+'</b>'+(x.time||x.dur?'<div class="meta">'+(x.time?'<span>'+esc(x.time)+'</span>':'')+(x.dur?'<span>'+esc(x.dur)+'</span>':'')+'</div>':'')+(x.note?'<p>'+esc(x.note)+'</p>':'')+(x.place?'<a class="link" target="_blank" rel="noopener" href="https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(x.place)+'">'+pin+esc(x.place)+'</a>':'')+'</div>'+(can()&&L.length>1?'<button type="button" class="grip" data-grip aria-label="拖曳調整順序（也可用上下鍵）">'+grip+'</button>':can()?go:'')+'</div>').join('')+'</div>':'<div class="card"><p class="empty">這天還沒有安排，按下方＋新增</p></div>';
+  h+=L.length?'<div class="plist" data-dl="items">'+L.map((x,i)=>'<div class="it" data-e="items" data-id="'+esc(x.id)+'"><span class="dot" style="background:var('+PAL[i%PAL.length]+')">'+(i+1)+'</span><div class="m"><b>'+esc(x.title)+'</b>'+(x.time||x.dur?'<div class="meta">'+(x.time?'<span>'+esc(x.time)+'</span>':'')+(x.dur?'<span>'+esc(x.dur)+'</span>':'')+'</div>':'')+(x.note?'<p>'+esc(x.note)+'</p>':'')+(x.place?'<a class="link" target="_blank" rel="noopener" href="https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(x.place)+'">'+pin+esc(x.place)+'</a>':'')+'</div>'+(can()&&L.length>1?'<button type="button" class="grip" data-grip aria-label="拖曳調整順序（也可用上下鍵）">'+grip+'</button>':can()?go:'')+'</div>').join('')+'</div>':'<div class="card"><p class="empty">這天還沒有安排，按下方＋新增</p></div>';
   return h;
 }
 const plus='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>';
 const KO=Object.keys(KIND);
+const PRI=[['high','優先處理'],['mid','一般'],['low','有空再做']],pri=t=>PRI.some(p=>p[0]===t.p)?t.p:'mid';
 const bk=d=>S.info.find(x=>x.id===d.infoId);
 const dKind=d=>bk(d)?.kind||d.kind||'other';
 const dLabel=d=>bk(d)?.title||d.title||KIND[dKind(d)]?.[0]||'單據';
@@ -349,7 +371,7 @@ function vInfo(){
   for(const k of Object.keys(KIND)){
     const L=S.info.filter(x=>x.kind===k).sort((a,b)=>(a.order||0)-(b.order||0));
     if(!L.length)continue;
-    h+='<div class="sh"><h2>'+KIND[k][0]+'</h2><span>'+L.filter(x=>x.status==='已訂').length+' / '+L.length+' 已訂</span></div>'+L.map(x=>'<div class="it tint" style="background:var('+KIND[k][1]+')" data-e="info" data-id="'+esc(x.id)+'"><span class="ic"><svg viewBox="0 0 24 24">'+KIND[k][2]+'</svg></span><div class="m"><b>'+esc(x.title)+'</b>'+(x.when?'<div class="meta"><span style="background:var(--cell)">'+esc(x.when)+'</span></div>':'')+(x.detail?'<p style="color:var(--ink);opacity:.75">'+esc(x.detail)+'</p>':'')+(x.place?'<a class="link" style="color:var(--ink);margin-right:12px" target="_blank" rel="noopener" href="https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(x.place)+'">'+pin+esc(x.place)+'</a>':'')+(url(x.link)?'<a class="link" style="color:var(--ink)" target="_blank" rel="noopener" href="'+url(x.link)+'">'+esc(x.link.replace(/^https:\/\/(www\.)?/,'').replace(/\/$/,'').slice(0,40))+' ↗</a>':'')+att(x.id)+'</div>'+(x.status&&x.status!=='—'?'<span class="pill'+(x.status==='已訂'?' ok':x.status==='考慮中'?' mid':'')+'">'+esc(x.status)+'</span>':'')+'</div>').join('');
+    h+='<div class="sh"><h2>'+KIND[k][0]+'</h2><span>'+L.filter(x=>x.status==='已訂').length+' / '+L.length+' 已訂</span></div>'+'<div class="plist" data-dl="info">'+L.map(x=>'<div class="it tint" style="background:var('+KIND[k][1]+')" data-e="info" data-id="'+esc(x.id)+'"><span class="ic"><svg viewBox="0 0 24 24">'+KIND[k][2]+'</svg></span><div class="m"><b>'+esc(x.title)+'</b>'+(x.when?'<div class="meta"><span style="background:var(--cell)">'+esc(x.when)+'</span></div>':'')+(x.detail?'<p style="color:var(--ink);opacity:.75">'+esc(x.detail)+'</p>':'')+(x.place?'<a class="link" style="color:var(--ink);margin-right:12px" target="_blank" rel="noopener" href="https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(x.place)+'">'+pin+esc(x.place)+'</a>':'')+(url(x.link)?'<a class="link" style="color:var(--ink)" target="_blank" rel="noopener" href="'+url(x.link)+'">'+esc(x.link.replace(/^https:\/\/(www\.)?/,'').replace(/\/$/,'').slice(0,40))+' ↗</a>':'')+att(x.id)+'</div>'+(x.status&&x.status!=='—'?'<span class="pill'+(x.status==='已訂'?' ok':x.status==='考慮中'?' mid':'')+'">'+esc(x.status)+'</span>':'')+dgrip(L.length)+'</div>').join('')+'</div>';
   }
   if(!S.info.length)h+='<div class="card"><p class="empty">還沒有資料，按下方＋新增</p></div>';
   if(noKey)return h;
@@ -405,26 +427,31 @@ function vPack(){
   P.forEach(x=>{const g=x.group||'其他';if(!G.includes(g))G.push(g)});
   let h='<div class="card inst2" style="background:var(--butter)"><div style="flex:1"><b>已準備 '+P.filter(x=>ck.has(x.id)).length+' / '+P.length+'</b><p>勾選只存在你自己的手機，每個人各自打勾。清單內容大家共用，可以新增或修改。</p></div>'+(ck.size?'<button type="button" class="go2" data-act="packreset">重設</button>':'')+'</div>';
   h+='<div class="card note2"><b>托運與隨身規定</b><ul><li>只能托運：大於 100ml 的液體、酒、防狼噴霧、<b>不可摺疊</b>的雨傘</li><li>只能隨身：行動電源、備用電池、打火機（每人限一個）</li><li>隨身液體：每瓶 100ml 以下，全部裝進一個可重複密封的透明袋（約 20×20cm，總量 1 公升內），每人一袋</li></ul></div>';
-  for(const g of G){const L=P.filter(x=>(x.group||'其他')===g);h+='<div class="sh"><h2>'+esc(g)+'</h2><span>'+L.filter(x=>ck.has(x.id)).length+' / '+L.length+'</span></div><div class="card ls">'+L.map(x=>'<div class="r'+(ck.has(x.id)?' done':'')+'" data-e="pack" data-id="'+esc(x.id)+'"><button type="button" class="ck" role="checkbox" aria-label="已準備" aria-checked="'+ck.has(x.id)+'" data-pk="'+esc(x.id)+'">'+tick+'</button><div class="m"><div class="t1">'+esc(x.text)+'</div>'+(x.note?'<div class="t2">'+esc(x.note)+'</div>':'')+'</div></div>').join('')+'</div>'}
+  for(const g of G){const L=P.filter(x=>(x.group||'其他')===g);h+='<div class="sh"><h2>'+esc(g)+'</h2><span>'+L.filter(x=>ck.has(x.id)).length+' / '+L.length+'</span></div><div class="card ls" data-dl="pack">'+L.map(x=>'<div class="r'+(ck.has(x.id)?' done':'')+'" data-e="pack" data-id="'+esc(x.id)+'"><button type="button" class="ck" role="checkbox" aria-label="已準備" aria-checked="'+ck.has(x.id)+'" data-pk="'+esc(x.id)+'">'+tick+'</button><div class="m"><div class="t1">'+esc(x.text)+'</div>'+(x.note?'<div class="t2">'+esc(x.note)+'</div>':'')+'</div>'+dgrip(L.length)+'</div>').join('')+'</div>'}
   return P.length?h:h+'<div class="card"><p class="empty">還沒有行李清單，按下方＋新增</p></div>';
 }
 function vNotes(){
   const N=[...S.notes].sort((a,b)=>(a.order||0)-(b.order||0));
-  return N.length?N.map((n,i)=>'<details class="nc" data-nid="'+esc(n.id)+'"'+(openN.has(n.id)?' open':'')+'><summary><span class="ni" style="background:var('+PAL[i%PAL.length]+')">'+esc(n.icon||'📌')+'</span><b>'+esc(n.title)+'</b>'+chev+'</summary><div class="nb">'+md(n.body)+(can()?'<div class="nf"><button type="button" class="more" data-e2="notes" data-id="'+esc(n.id)+'">編輯</button></div>':'')+'</div></details>').join(''):'<div class="card"><p class="empty">還沒有須知，按下方＋新增</p></div>';
+  return N.length?'<div data-dl="notes">'+N.map((n,i)=>'<details class="nc" data-id="'+esc(n.id)+'" data-nid="'+esc(n.id)+'"'+(openN.has(n.id)?' open':'')+'><summary><span class="ni" style="background:var('+PAL[i%PAL.length]+')">'+esc(n.icon||'📌')+'</span><b>'+esc(n.title)+'</b>'+dgrip(N.length)+chev+'</summary><div class="nb">'+md(n.body)+(can()?'<div class="nf"><button type="button" class="more" data-e2="notes" data-id="'+esc(n.id)+'">編輯</button></div>':'')+'</div></details>').join('')+'</div>':'<div class="card"><p class="empty">還沒有須知，按下方＋新增</p></div>';
 }
 function vPolls(){
   let h='<div class="sh"><h2>投票</h2>'+(can()?'<button type="button" data-act="poll">＋ 發起投票</button>':'')+'</div>';
-  h+=S.polls.length?S.polls.map(p=>{const v=p.votes||{},vals=Object.values(v).filter(x=>x>=0),n=vals.length,mine=me?v[me]:undefined;return '<div class="card poll"><div class="hd"><div><b>'+esc(p.q)+'</b><div style="font-size:13px;color:var(--sec)">'+n+' 人已投'+(n?'：'+Object.keys(v).filter(k=>v[k]>=0).map(k=>esc(mem(k))).join('、'):'')+'</div></div>'+(can()?'<button type="button" class="more" data-e2="polls" data-id="'+esc(p.id)+'">編輯</button>':'')+'</div>'+(p.options||[]).map((o,i)=>{const c=vals.filter(x=>x===i).length;return '<button type="button" class="opt'+(mine===i?' me':'')+'" data-vote="'+esc(p.id)+'" data-i="'+i+'"><i style="width:'+(n?c/n*100:0)+'%"></i><span><span>'+esc(o)+'</span><span>'+c+' 票</span></span></button>'}).join('')+'</div>'}).join(''):'<div class="card"><p class="empty">還沒有投票。想決定住哪、吃哪，就發起一個。</p></div>';
+  h+=S.polls.length?'<div data-dl="polls">'+[...S.polls].sort((a,b)=>(a.order||0)-(b.order||0)).map(p=>{const v=p.votes||{},vals=Object.values(v).filter(x=>x>=0),n=vals.length,mine=me?v[me]:undefined;return '<div class="card poll" data-id="'+esc(p.id)+'"><div class="hd"><div><b>'+esc(p.q)+'</b><div style="font-size:13px;color:var(--sec)">'+n+' 人已投'+(n?'：'+Object.keys(v).filter(k=>v[k]>=0).map(k=>esc(mem(k))).join('、'):'')+'</div></div>'+(can()?'<div class="hdr"><button type="button" class="more" data-e2="polls" data-id="'+esc(p.id)+'">編輯</button>'+dgrip(S.polls.length)+'</div>':'')+'</div>'+(p.options||[]).map((o,i)=>{const c=vals.filter(x=>x===i).length;return '<button type="button" class="opt'+(mine===i?' me':'')+'" data-vote="'+esc(p.id)+'" data-i="'+i+'"><i style="width:'+(n?c/n*100:0)+'%"></i><span><span>'+esc(o)+'</span><span>'+c+' 票</span></span></button>'}).join('')+'</div>'}).join('')+'</div>':'<div class="card"><p class="empty">還沒有投票。想決定住哪、吃哪，就發起一個。</p></div>';
   return h;
 }
 
 function vList(){
-  const T=[...S.todos].sort((a,b)=>(a.done?1:0)-(b.done?1:0)||(a.order||0)-(b.order||0));
+  const T=[...S.todos].sort((a,b)=>(a.order||0)-(b.order||0)),TO=T.filter(t=>!t.done),TD=T.filter(t=>t.done);
   let h=top('出發前要搞定的事','清單')+'<div class="seg" role="tablist" aria-label="清單分類">'+[['todo','待辦'],['poll','投票'],['pack','行李'],['note','須知']].map(([k,l])=>'<button type="button" role="tab" aria-selected="'+(seg===k)+'" data-seg="'+k+'">'+l+'</button>').join('')+'</div>';
   if(seg==='pack')return h+vPack();
   if(seg==='note')return h+vNotes();
   if(seg==='poll')return h+vPolls();
-  h+=(KEY&&!noKey?'<div class="card inst2" style="background:var(--sky)"><div style="flex:1"><b>邀請旅伴</b><p>把秘密連結傳到群組，旅伴點開就能一起編輯。不要公開貼出去。</p></div><button type="button" class="go2" data-act="share">複製連結</button></div>':'')+'<div class="sh"><h2>待辦</h2><span>'+T.filter(t=>t.done).length+' / '+T.length+' 完成</span></div><div class="card ls">'+(T.length?T.map(t=>'<div class="r'+(t.done?' done':'')+'" data-e="todos" data-id="'+esc(t.id)+'"><button type="button" class="ck" role="checkbox" aria-label="完成" aria-checked="'+!!t.done+'" data-tg="'+esc(t.id)+'"'+(canW?'':' disabled')+'>'+tick+'</button><div class="m"><div class="t1">'+esc(t.text)+'</div>'+(t.who?'<div class="t2">'+esc(mem(t.who))+'</div>':'')+'</div></div>').join(''):'<p class="empty">沒有待辦</p>')+'</div>';
+  h+=(KEY&&!noKey?'<div class="card inst2" style="background:var(--sky)"><div style="flex:1"><b>邀請旅伴</b><p>把秘密連結傳到群組，旅伴點開就能一起編輯。不要公開貼出去。</p></div><button type="button" class="go2" data-act="share">複製連結</button></div>':'')+'<div class="sh"><h2>待辦</h2><span>'+TD.length+' / '+T.length+' 完成</span></div>';
+  const trow=t=>'<div class="r'+(t.done?' done':'')+'" data-e="todos" data-id="'+esc(t.id)+'"><button type="button" class="ck" role="checkbox" aria-label="完成" aria-checked="'+!!t.done+'" data-tg="'+esc(t.id)+'"'+(canW?'':' disabled')+'>'+tick+'</button><div class="m"><div class="t1">'+esc(t.text)+'</div>'+(t.who?'<div class="t2">'+esc(mem(t.who))+'</div>':'')+'</div>'+(t.done?'':dgrip(TO.length))+'</div>';
+  if(!T.length)return h+'<div class="card"><p class="empty">沒有待辦，按下方＋新增</p></div>';
+  h+='<div class="card ls tdl" data-dl="todos">'+PRI.map(([k,l])=>{const L=TO.filter(t=>pri(t)===k);return '<div class="dlh" data-p="'+k+'"><i></i><b>'+l+'</b><span>'+(L.length||'')+'</span></div>'+L.map(trow).join('')}).join('')+'</div>';
+  if(can()&&TO.length>1)h+='<p class="note">按住右邊的把手拖曳，可以調整順序，也能拖到別的重要程度。</p>';
+  if(TD.length)h+='<div class="sh"><h2 style="font-size:17px">已完成</h2><span>'+TD.length+'</span></div><div class="card ls">'+TD.map(trow).join('')+'</div>';
   return h;
 }
 let dragging=false,pendR=false;
@@ -440,20 +467,21 @@ const F={
   items:[['day','天數','select',DAYS.map((d,i)=>[i+1,d[0]+'・'+(i<4?'4':'5')+'/'+d[2]+' 週'+d[1]])],['title','名稱'],['time','時間','text','例 09:30，可空白'],['dur','停留','text','例 3 小時'],['place','地圖搜尋','text','Google Map 關鍵字'],['note','備註','area']],
   info:[['kind','類別','select',Object.entries(KIND).map(([k,v])=>[k,v[0]])],['title','名稱'],['when','日期／時間','text','例 4/28 18:00'],['status','狀態','select',ST.map(s=>[s,s])],['place','地圖搜尋','text','Google Map 關鍵字，例 暖暮 那覇'],['detail','細節','area'],['link','連結','text','訂位網址 https://']],
   exp:[['title','項目'],['amount','金額','number'],['cur','幣別','select',[['JPY','日圓 JPY'],['TWD','台幣 TWD']]],['payer','誰先付','select',()=>S.meta.members.map(m=>[m.id,m.name])],['among','誰要分','chips'],['day','第幾天','select',[['','—'],...DAYS.map((d,i)=>[i+1,d[0]])]]],
-  todos:[['text','待辦事項'],['who','負責人','select',()=>[['','未指派'],...S.meta.members.map(m=>[m.id,m.name])]]],
+  todos:[['text','待辦事項'],['p','重要程度','pri'],['who','負責人','select',()=>[['','未指派'],...S.meta.members.map(m=>[m.id,m.name])]]],
   polls:[['q','問題','text','例 D1 那霸住哪間？'],['options','選項','opts']],
   pack:[['group','分類','grp','例 隨身包'],['text','物品'],['note','備註','text','可空白']],
   notes:[['icon','圖示','text','一個 emoji，例 🆘'],['title','標題'],['body','內容','area','一行一點；「- 」開頭會變清單。連結直接貼網址，或寫成 [文字](網址)']]
 };
 const TT={items:'行程',info:'訂位資訊',exp:'花費',todos:'待辦',polls:'投票',pack:'行李',notes:'須知'};
-const orow=(val,oi,n)=>'<div class="orow" data-i="'+oi+'"><span class="ob" aria-hidden="true"></span><input type="text" aria-label="選項 '+(n+1)+'" placeholder="選項 '+(n+1)+'" autocomplete="off" enterkeyhint="next" value="'+esc(val)+'"><button type="button" class="odel" data-act="delopt" aria-label="刪除這個選項"><svg width="12" height="12" viewBox="0 0 14 14"><path d="M2 2l10 10M12 2L2 12" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg></button></div>';
+const orow=(val,oi,n)=>'<div class="orow" data-i="'+oi+'"><span class="ob" aria-hidden="true"></span><input type="text" aria-label="選項 '+(n+1)+'" placeholder="選項 '+(n+1)+'" autocomplete="off" enterkeyhint="next" value="'+esc(val)+'"><button type="button" class="odel" data-act="delopt" aria-label="刪除這個選項"><svg width="12" height="12" viewBox="0 0 14 14"><path d="M2 2l10 10M12 2L2 12" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg></button><button type="button" class="grip" data-grip aria-label="拖曳調整選項順序（也可用上下鍵）">'+grip+'</button></div>';
 function renum(){const R=[...document.querySelectorAll('#pane .orow')];R.forEach((r,n)=>{const i=r.querySelector('input');i.placeholder='選項 '+(n+1);i.setAttribute('aria-label','選項 '+(n+1))});document.querySelectorAll('#pane .odel').forEach(b=>b.hidden=R.length<=2)}
 function addOpt(after){const box=$('#pane .opts');if(!box)return;const t=document.createElement('div');t.innerHTML=orow('','',0);const r=t.firstChild;after?after.after(r):box.append(r);renum();r.querySelector('input').focus()}
 function field([k,l,t,o],v){
   const id='f_'+k;
   if(t==='select'){const opts=typeof o==='function'?o():o;return '<div class="f"><label for="'+id+'">'+l+'</label><select id="'+id+'" name="'+k+'">'+opts.map(([a,b])=>'<option value="'+esc(a)+'"'+(String(v??'')===String(a)?' selected':'')+'>'+esc(b)+'</option>').join('')+'</select></div>'}
+  if(t==='pri'){const cv=PRI.some(p=>p[0]===v)?v:'mid';return '<div class="f"><label id="l_pri">'+l+'</label><div class="chips pri" role="radiogroup" aria-labelledby="l_pri">'+PRI.map(([a,b])=>'<label data-p="'+a+'"><input type="radio" name="'+k+'" value="'+a+'"'+(cv===a?' checked':'')+'>'+b+'</label>').join('')+'</div></div>'}
   if(t==='chips'){const sel=v||S.meta.members.map(m=>m.id);return '<div class="f"><label>'+l+'</label><div class="chips">'+S.meta.members.map(m=>'<label><input type="checkbox" name="among" value="'+esc(m.id)+'"'+(sel.includes(m.id)?' checked':'')+'>'+esc(m.name)+'</label>').join('')+'</div></div>'}
-  if(t==='opts'){const L=v&&v.length?v:['',''];return '<div class="f"><label id="l_opts">'+l+'</label><div class="opts" role="group" aria-labelledby="l_opts">'+L.map((x,i)=>orow(x,v&&v.length?i:'',i)).join('')+'</div><button type="button" class="addopt" data-act="addopt"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>新增選項</button></div>'}
+  if(t==='opts'){const L=v&&v.length?v:['',''];return '<div class="f"><label id="l_opts">'+l+'</label><div class="opts" data-dl="opts" role="group" aria-labelledby="l_opts">'+L.map((x,i)=>orow(x,v&&v.length?i:'',i)).join('')+'</div><button type="button" class="addopt" data-act="addopt"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>新增選項</button></div>'}
   if(t==='grp'){const G=[...new Set(S.pack.map(x=>x.group).filter(Boolean))];return '<div class="f"><label for="'+id+'">'+l+'</label><input id="'+id+'" name="'+k+'" type="text" list="dl_grp" autocomplete="off" placeholder="'+esc(o)+'" value="'+esc(v??'')+'"><datalist id="dl_grp">'+G.map(g=>'<option value="'+esc(g)+'">').join('')+'</datalist></div>'}
   if(t==='area')return '<div class="f"><label for="'+id+'">'+l+'</label><textarea id="'+id+'" name="'+k+'">'+esc(v)+'</textarea></div>';
   return '<div class="f"><label for="'+id+'">'+l+'</label><input id="'+id+'" name="'+k+'" '+(t==='number'?'type="number" inputmode="decimal" step="any"':'type="text"')+(o?' placeholder="'+esc(o)+'"':'')+' value="'+esc(v)+'"></div>';
@@ -600,7 +628,7 @@ async function save(e){
       const o={};F[cur.coll].forEach(([k,,t])=>{o[k]=t==='chips'?fd.getAll(k):(fd.get(k)??'').toString().trim()});
       if(cur.coll==='items'){o.day=+o.day;o.order=cur.x.order??Date.now();const L=dayList(o.day).filter(x=>x.id!==cur.id);if(cur.x.pos!=null&&+cur.x.day===o.day)o.pos=cur.x.pos;else if(L.some(x=>x.pos!=null))o.pos=Math.max(...L.map(x=>x.pos??0))+1}
       if(cur.coll==='exp'){o.amount=+o.amount||0;o.ts=cur.x.ts??Date.now();o.day=o.day?+o.day:''}
-      if(cur.coll==='info'||cur.coll==='pack'||cur.coll==='notes')o.order=cur.x.order??Date.now();
+      if(cur.coll==='info'||cur.coll==='pack'||cur.coll==='notes'||cur.coll==='polls')o.order=cur.x.order??Date.now();
       if(cur.coll==='todos'){o.done=!!cur.x.done;o.order=cur.x.order??Date.now()}
       if(cur.coll==='polls'){
         // 依每列原本的索引重新對應票數，刪掉中間的選項也不會算錯票
@@ -655,24 +683,32 @@ $('#main').addEventListener('click',async e=>{
   if(e.target.closest('a'))return;
   const c=e.target.closest('[data-e]');if(c)open(c.dataset.e,c.dataset.id);
 });
-// 拖曳排序：滑鼠與手指都用 pointer events，抓右側把手
-async function commitOrder(ids){
-  ids.forEach((id,i)=>{const x=S.items.find(y=>y.id===id);if(x)x.pos=i});
+// 拖曳排序：所有清單共用。清單容器標 data-dl，可拖的項目是它的直接子元素，抓 [data-grip] 把手；
+// 手指與滑鼠都用 pointer events，鍵盤可用上下鍵。待辦的 .dlh 分段標題也在同一清單裡，拖過標題就會改重要程度。
+const DL={items:['items','pos'],info:['info','order'],pack:['pack','order'],notes:['notes','order'],polls:['polls','order'],todos:['todos','order']};
+async function commitDL(list,els){
+  const dl=list.dataset.dl;
+  if(dl==='opts'){els.forEach(x=>{x.style.transform='';x.classList.remove('drag');list.append(x)});list.classList.remove('on');renum();return}
+  const [col,f]=DL[dl],arr=S[col];let p='high',n=0;const ups=[];
+  for(const el of els){if(el.classList.contains('dlh')){p=el.dataset.p;continue}const id=el.dataset.id;if(!id)continue;const o={[f]:n++};if(dl==='todos')o.p=p;ups.push([id,o]);const x=arr.find(y=>y.id===id);if(x)Object.assign(x,o)}
   render();
-  try{const b=writeBatch(fs);ids.forEach((id,i)=>b.update(fdoc(fs,BASE+'items/'+id),{pos:i}));await b.commit()}catch(err){toast('排序沒有存到，請再試一次。')}
+  try{const b=writeBatch(fs);ups.forEach(([id,o])=>b.update(fdoc(fs,BASE+col+'/'+id),o));await b.commit()}catch(err){toast('排序沒有存到，請再試一次。')}
 }
-$('#main').addEventListener('pointerdown',e=>{
-  const g=e.target.closest('[data-grip]');if(!g||!can()||e.button>0)return;
+const dlItem=(g,list)=>{let c=g;while(c&&c.parentElement!==list)c=c.parentElement;return c};
+document.addEventListener('click',e=>{if(e.target.closest('[data-grip]'))e.preventDefault()},true);
+document.addEventListener('pointerdown',e=>{
+  const g=e.target.closest('[data-grip]');if(!g||e.button>0)return;
+  const list=g.closest('[data-dl]');if(!list||(list.dataset.dl!=='opts'&&!can()))return;
   e.preventDefault();
-  const card=g.closest('.it'),list=card.parentElement,its=[...list.children],from=its.indexOf(card),main=$('#main');
-  const rs=its.map(x=>x.getBoundingClientRect()),step=rs.length>1?rs[1].top-rs[0].top:rs[0].height+10;
-  const y0=e.clientY,s0=main.scrollTop;let y=y0,to=from,raf=0,moved=false;
+  const card=dlItem(g,list),its=[...list.children],from=its.indexOf(card),sc=list.closest('#pane')||$('#main'),bot=sc.id==='main'?110:40;
+  const rs=its.map(x=>x.getBoundingClientRect()),gap=its[from+1]?rs[from+1].top-rs[from].bottom:from>0?rs[from].top-rs[from-1].bottom:0,step=rs[from].height+gap;
+  const y0=e.clientY,s0=sc.scrollTop;let y=y0,to=from,raf=0,moved=false;
   dragging=true;g.setPointerCapture(e.pointerId);
-  const num=()=>{const order=its.filter(x=>x!==card);order.splice(to,0,card);order.forEach((x,i)=>{const d=x.querySelector('.dot');if(d)d.textContent=i+1})};
+  const num=()=>{const o=its.filter(x=>x!==card);o.splice(to,0,card);let k=0;o.forEach(x=>{const d=x.querySelector(':scope>.dot');if(d)d.textContent=++k})};
   const frame=()=>{
-    const mr=main.getBoundingClientRect(),edge=72;
-    if(y<mr.top+edge)main.scrollTop-=Math.ceil((mr.top+edge-y)/6);else if(y>mr.bottom-110)main.scrollTop+=Math.ceil((y-(mr.bottom-110))/6);
-    const dy=y-y0+main.scrollTop-s0;
+    const mr=sc.getBoundingClientRect(),edge=72;
+    if(y<mr.top+edge)sc.scrollTop-=Math.ceil((mr.top+edge-y)/6);else if(y>mr.bottom-bot)sc.scrollTop+=Math.ceil((y-(mr.bottom-bot))/6);
+    const dy=y-y0+sc.scrollTop-s0;
     if(!moved&&Math.abs(dy)>3){moved=true;list.classList.add('on');card.classList.add('drag');document.body.classList.add('dragging')}
     if(moved){
       card.style.transform='translateY('+dy+'px) scale(1.02)';
@@ -688,15 +724,18 @@ $('#main').addEventListener('pointerdown',e=>{
   const up=()=>{
     cancelAnimationFrame(raf);g.removeEventListener('pointermove',mv);g.removeEventListener('pointerup',up);g.removeEventListener('pointercancel',up);
     document.body.classList.remove('dragging');dragging=false;
-    if(moved&&to!==from){const ids=its.map(x=>x.dataset.id);ids.splice(to,0,ids.splice(from,1)[0]);commitOrder(ids)}
+    if(moved&&to!==from){const o=its.filter(x=>x!==card);o.splice(to,0,card);commitDL(list,o)}
     else{its.forEach(x=>x.style.transform='');card.classList.remove('drag');list.classList.remove('on');if(pendR){pendR=false;render()}}
   };
   g.addEventListener('pointermove',mv);g.addEventListener('pointerup',up);g.addEventListener('pointercancel',up);
 });
-$('#main').addEventListener('keydown',e=>{
+document.addEventListener('keydown',e=>{
   const g=e.target.closest('[data-grip]');if(!g||!['ArrowUp','ArrowDown'].includes(e.key))return;
-  e.preventDefault();const id=g.closest('.it').dataset.id,ids=dayList(day).map(x=>x.id),i=ids.indexOf(id),j=i+(e.key==='ArrowUp'?-1:1);
-  if(j<0||j>=ids.length)return;ids.splice(j,0,ids.splice(i,1)[0]);commitOrder(ids).then(()=>{const b=document.querySelector('.it[data-id="'+CSS.escape(id)+'"] [data-grip]');if(b)b.focus()});
+  const list=g.closest('[data-dl]');if(!list||(list.dataset.dl!=='opts'&&!can()))return;
+  e.preventDefault();const card=dlItem(g,list),els=[...list.children],i=els.indexOf(card),j=i+(e.key==='ArrowUp'?-1:1);
+  if(j<0||j>=els.length)return;
+  els.splice(j,0,els.splice(i,1)[0]);const id=card.dataset.id;
+  Promise.resolve(commitDL(list,els)).then(()=>{const b=id?document.querySelector('[data-dl="'+list.dataset.dl+'"] [data-id="'+CSS.escape(id)+'"] [data-grip]'):card.querySelector('[data-grip]');if(b)b.focus()});
 });
 function wrap(){
   const snapDoc=s=>({id:s.id,exists:s.exists(),data:()=>s.data(),metadata:s.metadata});
