@@ -82,6 +82,11 @@ h1{margin:0;font-size:30px;font-weight:900;line-height:1.1;letter-spacing:-.01em
 .tdl{padding-bottom:6px}
 .t2.each{display:flex;align-items:center;flex-wrap:wrap;gap:6px}
 .eb{font-size:11px;font-weight:800;padding:2px 8px;border-radius:999px;background:var(--sky);color:var(--ink)}
+.eb.tm{background:var(--butter)}
+.asg .asgh{display:none;font-size:13px;color:var(--sec);margin:8px 2px 0}
+.asg:has(input[value=p]:checked) .asgh[data-m=p],.asg:has(input[value=each]:checked) .asgh[data-m=each],.asg:has(input[value=team]:checked) .asgh[data-m=team]{display:block}
+.asg .asgm{display:none}
+.asg:has(input[value=p]:checked) .asgm{display:flex}
 .mye p+p{margin-top:4px}
 .priv{display:flex;align-items:center;gap:6px;font-weight:800}
 .priv svg{width:15px;height:15px;flex:none}
@@ -378,7 +383,9 @@ const mySort=(a,b)=>PKO.indexOf(a.kind)-PKO.indexOf(b.kind)||(a.ts||0)-(b.ts||0)
 async function loadMy(){try{MY=(await idbDo('readonly',q=>q.getAll()))||[];MY.forEach(d=>d.local=true)}catch(e){MY=[]}render()}
 loadMy();
 // 「大家各自辦理」的待辦：每個人自己打勾，全員勾完才算完成
-const tDone=t=>t.who==='all'?S.meta.members.length>0&&S.meta.members.every(m=>t.doneBy?.[m.id]):!!t.done;
+const wMode=t=>Array.isArray(t.who)?'p':t.who==='each'||t.who==='all'?'each':t.who==='team'?'team':'p';
+const wIds=t=>Array.isArray(t.who)?t.who:(t.who&&wMode(t)==='p'?[t.who]:[]);
+const tDone=t=>wMode(t)==='each'?S.meta.members.length>0&&S.meta.members.every(m=>t.doneBy?.[m.id]):!!t.done;
 const PRI=[['high','優先處理'],['mid','一般'],['low','有空再做']],pri=t=>PRI.some(p=>p[0]===t.p)?t.p:'mid';
 const bk=d=>S.info.find(x=>x.id===d.infoId);
 const dKind=d=>bk(d)?.kind||d.kind||'other';
@@ -479,8 +486,8 @@ function vList(){
   if(seg==='note')return h+vNotes();
   if(seg==='poll')return h+vPolls();
   h+=(KEY&&!noKey?'<div class="card inst2" style="background:var(--sky)"><div style="flex:1"><b>邀請旅伴</b><p>把秘密連結傳到群組，旅伴點開就能一起編輯。不要公開貼出去。</p></div><button type="button" class="go2" data-act="share">複製連結</button></div>':'')+'<div class="sh"><h2>待辦</h2><span>'+TD.length+' / '+T.length+' 完成</span></div>';
-  const trow=t=>{const all=t.who==='all',dn=tDone(t),M=S.meta.members,ok=all?M.filter(m=>t.doneBy?.[m.id]):[],left=all?M.filter(m=>!t.doneBy?.[m.id]):[],mine=all?!!(me&&t.doneBy?.[me]):!!t.done;
-    const sub=all?'<div class="t2 each"><span class="eb">各自辦理</span>'+ok.length+' / '+M.length+' 人完成'+(left.length&&left.length<=3?'・還沒：'+left.map(m=>esc(m.name)).join('、'):'')+'</div>':t.who?'<div class="t2">'+esc(mem(t.who))+'</div>':'';
+  const trow=t=>{const all=wMode(t)==='each',ids=wIds(t),nm=ids.filter(i=>S.meta.members.some(m=>m.id===i)),dn=tDone(t),M=S.meta.members,ok=all?M.filter(m=>t.doneBy?.[m.id]):[],left=all?M.filter(m=>!t.doneBy?.[m.id]):[],mine=all?!!(me&&t.doneBy?.[me]):!!t.done;
+    const sub=all?'<div class="t2 each"><span class="eb">各自辦理</span>'+ok.length+' / '+M.length+' 人完成'+(left.length&&left.length<=3?'・還沒：'+left.map(m=>esc(m.name)).join('、'):'')+'</div>':wMode(t)==='team'?'<div class="t2 each"><span class="eb tm">一起討論</span>全員一起決定</div>':nm.length?'<div class="t2">'+(nm.length>3?nm.slice(0,3).map(i=>esc(mem(i))).join('、')+' 等 '+nm.length+' 人':nm.map(i=>esc(mem(i))).join('、'))+'</div>':'';
     return '<div class="r'+(dn?' done':'')+'" data-e="todos" data-id="'+esc(t.id)+'"><button type="button" class="ck" role="checkbox" aria-label="'+(all?'我完成了':'完成')+'" aria-checked="'+mine+'" data-tg="'+esc(t.id)+'"'+(canW?'':' disabled')+'>'+tick+'</button><div class="m"><div class="t1">'+esc(t.text)+'</div>'+sub+'</div>'+(dn?'':dgrip(TO.length))+'</div>'};
   if(!T.length)return h+'<div class="card"><p class="empty">沒有待辦，按下方＋新增</p></div>';
   h+='<div class="card ls tdl" data-dl="todos">'+PRI.map(([k,l])=>{const L=TO.filter(t=>pri(t)===k);return '<div class="dlh" data-p="'+k+'"><i></i><b>'+l+'</b><span>'+(L.length||'')+'</span></div>'+L.map(trow).join('')}).join('')+'</div>';
@@ -501,7 +508,7 @@ const F={
   items:[['day','天數','select',DAYS.map((d,i)=>[i+1,d[0]+'・'+(i<4?'4':'5')+'/'+d[2]+' 週'+d[1]])],['title','名稱'],['time','時間','text','例 09:30，可空白'],['dur','停留','text','例 3 小時'],['place','地圖搜尋','text','Google Map 關鍵字'],['note','備註','area']],
   info:[['kind','類別','select',Object.entries(KIND).map(([k,v])=>[k,v[0]])],['title','名稱'],['when','日期／時間','text','例 4/28 18:00'],['status','狀態','select',ST.map(s=>[s,s])],['place','地圖搜尋','text','Google Map 關鍵字，例 暖暮 那覇'],['detail','細節','area'],['link','連結','text','訂位網址 https://']],
   exp:[['title','項目'],['amount','金額','number'],['cur','幣別','select',[['JPY','日圓 JPY'],['TWD','台幣 TWD']]],['payer','誰先付','select',()=>S.meta.members.map(m=>[m.id,m.name])],['among','誰要分','chips'],['day','第幾天','select',[['','—'],...DAYS.map((d,i)=>[i+1,d[0]])]]],
-  todos:[['text','待辦事項'],['p','重要程度','pri'],['who','負責人','select',()=>[['','未指派'],['all','大家各自辦理'],...S.meta.members.map(m=>[m.id,m.name])]]],
+  todos:[['text','待辦事項'],['p','重要程度','pri'],['who','負責人','assign']],
   polls:[['q','問題','text','例 D1 那霸住哪間？'],['options','選項','opts']],
   pack:[['group','分類','grp','例 隨身包'],['text','物品'],['note','備註','text','可空白']],
   notes:[['icon','圖示','text','一個 emoji，例 🆘'],['title','標題'],['body','內容','area','一行一點；「- 」開頭會變清單。連結直接貼網址，或寫成 [文字](網址)']]
@@ -513,6 +520,7 @@ function addOpt(after){const box=$('#pane .opts');if(!box)return;const t=documen
 function field([k,l,t,o],v){
   const id='f_'+k;
   if(t==='select'){const opts=typeof o==='function'?o():o;return '<div class="f"><label for="'+id+'">'+l+'</label><select id="'+id+'" name="'+k+'">'+opts.map(([a,b])=>'<option value="'+esc(a)+'"'+(String(v??'')===String(a)?' selected':'')+'>'+esc(b)+'</option>').join('')+'</select></div>'}
+  if(t==='assign'){const x={who:v},md=wMode(x),ids=wIds(x),M=[['p','指定成員'],['each','各自辦理'],['team','一起討論']];return '<div class="f asg"><label id="l_asg">'+l+'</label><div class="chips" role="radiogroup" aria-labelledby="l_asg">'+M.map(([a,b])=>'<label><input type="radio" name="wm" value="'+a+'"'+(md===a?' checked':'')+'>'+b+'</label>').join('')+'</div><p class="asgh" data-m="p">可以複選；都不選就是未指派</p><p class="asgh" data-m="each">每個人各自勾自己的，全部人都完成才算完成</p><p class="asgh" data-m="team">大家一起討論決定，有結論後任何人都能打勾</p><div class="chips asgm">'+S.meta.members.map(m=>'<label><input type="checkbox" name="who" value="'+esc(m.id)+'"'+(ids.includes(m.id)?' checked':'')+'>'+esc(m.name)+'</label>').join('')+'</div></div>'}
   if(t==='pri'){const cv=PRI.some(p=>p[0]===v)?v:'mid';return '<div class="f"><label id="l_pri">'+l+'</label><div class="chips pri" role="radiogroup" aria-labelledby="l_pri">'+PRI.map(([a,b])=>'<label data-p="'+a+'"><input type="radio" name="'+k+'" value="'+a+'"'+(cv===a?' checked':'')+'>'+b+'</label>').join('')+'</div></div>'}
   if(t==='chips'){const sel=v||S.meta.members.map(m=>m.id);return '<div class="f"><label>'+l+'</label><div class="chips">'+S.meta.members.map(m=>'<label><input type="checkbox" name="among" value="'+esc(m.id)+'"'+(sel.includes(m.id)?' checked':'')+'>'+esc(m.name)+'</label>').join('')+'</div></div>'}
   if(t==='opts'){const L=v&&v.length?v:['',''];return '<div class="f"><label id="l_opts">'+l+'</label><div class="opts" data-dl="opts" role="group" aria-labelledby="l_opts">'+L.map((x,i)=>orow(x,v&&v.length?i:'',i,v&&v.length?(cur?.x?.notes||[])[i]:'')).join('')+'</div><button type="button" class="addopt" data-act="addopt"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>新增選項</button></div>'}
@@ -679,11 +687,11 @@ async function save(e){
       const members=names.map((n,i)=>({id:old[i]?.id||'m'+Date.now().toString(36)+i,name:n}));
       await db.doc('trip/meta').set({...S.meta,rate:+fd.get('rate')||0,members});
     }else{
-      const o={};F[cur.coll].forEach(([k,,t])=>{o[k]=t==='chips'?fd.getAll(k):(fd.get(k)??'').toString().trim()});
+      const o={};F[cur.coll].forEach(([k,,t])=>{o[k]=t==='chips'?fd.getAll(k):t==='assign'?(fd.get('wm')==='p'?fd.getAll(k):String(fd.get('wm'))):(fd.get(k)??'').toString().trim()});
       if(cur.coll==='items'){o.day=+o.day;o.order=cur.x.order??Date.now();const L=dayList(o.day).filter(x=>x.id!==cur.id);if(cur.x.pos!=null&&+cur.x.day===o.day)o.pos=cur.x.pos;else if(L.some(x=>x.pos!=null))o.pos=Math.max(...L.map(x=>x.pos??0))+1}
       if(cur.coll==='exp'){o.amount=+o.amount||0;o.ts=cur.x.ts??Date.now();o.day=o.day?+o.day:''}
       if(cur.coll==='info'||cur.coll==='pack'||cur.coll==='notes'||cur.coll==='polls')o.order=cur.x.order??Date.now();
-      if(cur.coll==='todos'){o.done=!!cur.x.done;o.order=cur.x.order??Date.now()}
+      if(cur.coll==='todos'){if(wMode(o)!=='each'||wMode(cur.x)!=='each')o.doneBy={};else o.doneBy=cur.x.doneBy||{};o.done=wMode(o)===wMode(cur.x)&&wMode(o)!=='each'?!!cur.x.done:false;o.order=cur.x.order??Date.now()}
       if(cur.coll==='polls'){
         // 依每列原本的索引重新對應票數，刪掉中間的選項也不會算錯票
         const rows=[...document.querySelectorAll('#pane .orow')].map(r=>({t:r.querySelector('input').value.trim(),n:(r.querySelector('.onote')?.value||'').trim(),i:r.dataset.i})).filter(r=>r.t);
@@ -731,7 +739,7 @@ $('#main').addEventListener('click',async e=>{
   const pk=e.target.closest('[data-pk]');if(pk){const c=packed();c.has(pk.dataset.pk)?c.delete(pk.dataset.pk):c.add(pk.dataset.pk);LS.set('okinawa-pack',JSON.stringify([...c]));render();return}
   if(e.target.closest('summary'))return;
   const tg=e.target.closest('[data-tg]');
-  if(tg){if(!db||!canW)return;const t=S.todos.find(x=>x.id===tg.dataset.tg),all=t?.who==='all';if(all&&!me)return openWho();const on=tg.getAttribute('aria-checked')!=='true';tg.setAttribute('aria-checked',on);try{if(all)await updateDoc(fdoc(fs,BASE+'todos/'+t.id),{['doneBy.'+me]:on?true:deleteField()});else await db.doc('todos/'+tg.dataset.tg).update({done:on})}catch(err){tg.setAttribute('aria-checked',!on)}return}
+  if(tg){if(!db||!canW)return;const t=S.todos.find(x=>x.id===tg.dataset.tg),all=!!t&&wMode(t)==='each';if(all&&!me)return openWho();const on=tg.getAttribute('aria-checked')!=='true';tg.setAttribute('aria-checked',on);try{if(all)await updateDoc(fdoc(fs,BASE+'todos/'+t.id),{['doneBy.'+me]:on?true:deleteField()});else await db.doc('todos/'+tg.dataset.tg).update({done:on})}catch(err){tg.setAttribute('aria-checked',!on)}return}
   const v=e.target.closest('[data-vote]');
   if(v){if(!db)return;if(!me)return openWho();const p=S.polls.find(x=>x.id===v.dataset.vote);const i=+v.dataset.i;try{await updateDoc(fdoc(fs,BASE+'polls/'+p.id),{['votes.'+me]:p.votes?.[me]===i?deleteField():i})}catch(err){toast('投票失敗，請再試一次。')}return}
   const p2=e.target.closest('[data-e2]');if(p2)return open(p2.dataset.e2,p2.dataset.id);
