@@ -80,6 +80,7 @@ h1{margin:0;font-size:30px;font-weight:900;line-height:1.1;letter-spacing:-.01em
 .orow .grip{width:32px;height:44px;margin:0}
 .orow.drag{background:var(--cell2)}
 .tdl{padding-bottom:6px}
+.mye p+p{margin-top:4px}
 .priv{display:flex;align-items:center;gap:6px;font-weight:800}
 .priv svg{width:15px;height:15px;flex:none}
 .inst2 .priv{margin:2px 0 4px;color:var(--ink)}
@@ -358,6 +359,14 @@ function vPlan(){
 }
 const plus='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>';
 const KO=Object.keys(KIND);
+// 我的單據：機票、入境 QR Code 等個人資料，只存在這支手機的 IndexedDB，不上傳、離線也能開
+const PK={ticket:'機票',entry:'入境 QR Code',other:'其他'},PKO=Object.keys(PK);
+const idb=()=>new Promise((res,rej)=>{const q=indexedDB.open('okinawa-my',1);q.onupgradeneeded=()=>q.result.createObjectStore('docs',{keyPath:'id'});q.onsuccess=()=>res(q.result);q.onerror=()=>rej(q.error)});
+const idbDo=async(mode,fn)=>{const d=await idb();return new Promise((res,rej)=>{const t=d.transaction('docs',mode),q=fn(t.objectStore('docs'));t.oncomplete=()=>res(q?.result);t.onerror=()=>rej(t.error)})};
+let MY=[];
+const mySort=(a,b)=>PKO.indexOf(a.kind)-PKO.indexOf(b.kind)||(a.ts||0)-(b.ts||0);
+async function loadMy(){try{MY=(await idbDo('readonly',q=>q.getAll()))||[];MY.forEach(d=>d.local=true)}catch(e){MY=[]}render()}
+loadMy();
 const PRI=[['high','優先處理'],['mid','一般'],['low','有空再做']],pri=t=>PRI.some(p=>p[0]===t.p)?t.p:'mid';
 const bk=d=>S.info.find(x=>x.id===d.infoId);
 const dKind=d=>bk(d)?.kind||d.kind||'other';
@@ -378,10 +387,13 @@ function vInfo(){
   }
   if(!S.info.length)h+='<div class="card"><p class="empty">還沒有資料，按下方＋新增</p></div>';
   if(noKey)return h;
+  h+='<div class="sh"><h2>我的單據</h2><button type="button" data-act="myup">＋ 上傳</button></div>';
+  if(!MY.length)h+='<div class="card inst2 mye" style="background:var(--butter)"><div style="flex:1"><p class="priv">'+lock+'只有你看得到</p><p>機票、Visit Japan Web 入境 QR Code 這類每個人不同的資料放這裡。只存在你這支手機，不會上傳，沒網路也打得開。</p></div></div>';
+  else{h+='<div class="card dgs">'+PKO.filter(k=>MY.some(d=>d.kind===k)).map(k=>{const L=MY.filter(d=>d.kind===k).sort(mySort);return '<section class="dg"><div class="dgh"><b>'+PK[k]+'</b><small>'+L.length+' 份</small></div><div class="docs">'+L.map(d=>'<button type="button" class="doc" data-doc="'+esc(d.id)+'" data-g="my" aria-label="'+esc(d.title||PK[d.kind])+'"><i style="'+thumb(d)+'">'+(d.type==='pdf'&&!d.thumb?'PDF':'')+'</i>'+(d.title?'<b>'+esc(d.title)+'</b>':'')+'</button>').join('')+'</div></section>'}).join('')+'</div><p class="note priv">'+lock+'只存在你這支手機，其他旅伴看不到</p>'}
   const D=[...S.docs].sort(dSort),ks=KO.filter(k=>D.some(d=>dKind(d)===k));
   if(dk!=='all'&&!ks.includes(dk))dk='all';
-  h+='<div class="sh"><h2>單據</h2>'+(can()?'<button type="button" data-act="up">＋ 上傳單據</button>':'')+'</div>';
-  if(!D.length)return h+'<div class="card"><p class="empty">訂房確認信、餐廳收據，拍照、截圖或 PDF 都可以上傳。</p></div>';
+  h+='<div class="sh"><h2>共用單據</h2>'+(can()?'<button type="button" data-act="up">＋ 上傳</button>':'')+'</div>';
+  if(!D.length)return h+'<div class="card"><p class="empty">訂房確認信、餐廳收據這類大家都要看的，拍照、截圖或 PDF 都可以上傳。</p></div>';
   if(ks.length>1)h+='<div class="dkf" role="group" aria-label="單據分類">'+[['all','全部',D.length],...ks.map(k=>[k,KIND[k][0],D.filter(d=>dKind(d)===k).length])].map(([k,l,n])=>'<button type="button" data-dk="'+k+'" aria-pressed="'+(dk===k)+'">'+l+'<span>'+n+'</span></button>').join('')+'</div>';
   const V2=D.filter(d=>dk==='all'||dKind(d)===dk),G=[];
   for(const d of V2){const key=d.infoId&&bk(d)?d.infoId:'_'+dKind(d);let g=G.find(x=>x.key===key);if(!g)G.push(g={key,k:dKind(d),t:bk(d)?.title||'未指定訂位',L:[]});g.L.push(d)}
@@ -532,6 +544,21 @@ function openUp(infoId){
   const opt=KO.map(k=>{const L=S.info.filter(x=>x.kind===k).sort((a,b)=>(a.order||0)-(b.order||0));return L.length?'<optgroup label="'+esc(KIND[k][0])+'">'+L.map(x=>'<option value="'+esc(x.id)+'"'+(x.id===infoId?' selected':'')+'>'+esc(x.title)+'</option>').join('')+'</optgroup>':''}).join('');
   openSheet(bar('上傳單據')+'<div class="card"><div class="f"><label for="f_bk">屬於哪一筆訂位</label><select id="f_bk" name="bk"><option value="">不指定</option>'+opt+'</select></div><div class="f"><label for="f_dt">說明（可空白）</label><input id="f_dt" name="dt" type="text" placeholder="例 確認信第 1 頁" autocomplete="off"></div></div><p class="note">可以一次選多張照片、截圖或 PDF。照片會自動壓縮，傳上來後每個旅伴都看得到。</p><label class="save" for="f_file">選擇檔案</label><input id="f_file" type="file" accept="image/*,application/pdf" multiple hidden><div id="upst" role="status"></div>');
 }
+function openMyUp(){
+  cur={coll:'myup'};
+  openSheet(bar('上傳我的單據')+'<div class="card"><div class="f"><label id="l_mk">類別</label><div class="chips" role="radiogroup" aria-labelledby="l_mk">'+PKO.map((k,i)=>'<label><input type="radio" name="mk" value="'+k+'"'+(i===0?' checked':'')+'>'+PK[k]+'</label>').join('')+'</div></div><div class="f"><label for="f_mt">說明（可空白）</label><input id="f_mt" type="text" placeholder="例 去程電子機票" autocomplete="off"></div></div><p class="note priv">'+lock+'只存在你這支手機，不會上傳，其他旅伴看不到。</p><label class="save" for="f_myfile">選擇檔案</label><input id="f_myfile" type="file" accept="image/*,application/pdf" multiple hidden><div id="upst" role="status"></div>');
+}
+async function uploadMy(files){
+  const st=$('#upst'),kind=$('#pane input[name=mk]:checked')?.value||'other',title=($('#f_mt')?.value||'').trim(),n=files.length;let ok=0;
+  for(const [i,f] of [...files].entries()){
+    st.textContent='儲存中 '+(i+1)+' / '+n+'…';
+    try{const p=await prep(f),bin=atob(p.data),u=new Uint8Array(bin.length);for(let j=0;j<bin.length;j++)u[j]=bin.charCodeAt(j);
+      const d={id:'my'+Date.now().toString(36)+i,kind,title:title&&n>1?title+' '+(i+1):title,type:p.type,mime:p.mime,thumb:p.thumb,blob:new Blob([u],{type:p.mime}),ts:Date.now()+i};
+      await idbDo('readwrite',q=>q.put(d));d.local=true;MY.push(d);ok++}
+    catch(e){toast(e?.message==='big'?f.name+' 超過 8MB，請改傳截圖':f.name+' 儲存失敗，請再試一次')}
+  }
+  if(ok){try{navigator.storage?.persist?.()}catch(e){}close();render();toast('已存到這支手機：'+ok+' 份')}else st.textContent='';
+}
 const b64=blob=>new Promise((res,rej)=>{const r=new FileReader();r.onload=()=>res(String(r.result).split(',')[1]);r.onerror=rej;r.readAsDataURL(blob)});
 function loadImg(f){return new Promise((res,rej)=>{const u=URL.createObjectURL(f),i=new Image();i.onload=()=>res(i);i.onerror=()=>rej(new Error('img'));i.src=u})}
 function shrink(img,max,q){const k=Math.min(1,max/Math.max(img.naturalWidth,img.naturalHeight)),c=document.createElement('canvas');c.width=Math.round(img.naturalWidth*k);c.height=Math.round(img.naturalHeight*k);const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);x.drawImage(img,0,0,c.width,c.height);return new Promise(r=>c.toBlob(r,'image/jpeg',q))}
@@ -558,7 +585,7 @@ async function upload(files){
   }
   if(ok){close();toast(slow?'網路較慢，單據會在背景繼續上傳':'已上傳 '+ok+' 份單據')}else st.textContent='';
 }
-$('#pane').addEventListener('change',e=>{if(e.target.id==='f_file'&&e.target.files.length)upload(e.target.files)});
+$('#pane').addEventListener('change',e=>{if(e.target.id==='f_file'&&e.target.files.length)upload(e.target.files);if(e.target.id==='f_myfile'&&e.target.files.length)uploadMy(e.target.files)});
 const blobs={},bytes={};
 async function pdfPages(d,u8,vb){
   pdfjs=pdfjs||await import(PJ+'pdf.min.mjs');
@@ -569,6 +596,7 @@ async function pdfPages(d,u8,vb){
 }
 async function getUrl(d){
   if(blobs[d.id])return blobs[d.id];
+  if(d.local){bytes[d.id]=new Uint8Array(await d.blob.arrayBuffer());return blobs[d.id]=URL.createObjectURL(d.blob)}
   const q=await getDocs(fcol(fs,BASE+'docs/'+d.id+'/parts'));
   const s=q.docs.sort((a,b)=>+a.id-+b.id).map(x=>x.data().d).join('');
   if(!s)throw new Error('empty');
@@ -580,21 +608,22 @@ let V={list:[],i:0};
 async function showDoc(){
   const d=V.list[V.i],vb=$('#vb');if(!d)return closeV();
   const B=bk(d);
-  $('#vt').textContent=dLabel(d);
-  $('#vs').textContent=[KIND[dKind(d)][0],B&&d.title&&d.title!==B.title?d.title:'',d.by?mem(d.by)+' 上傳':''].filter(x=>x&&x!=='—').join('・');
+  const nm=d.local?(d.title||PK[d.kind]||'我的單據'):dLabel(d);
+  $('#vt').textContent=nm;
+  $('#vs').textContent=d.local?PK[d.kind]+'・只存在這支手機':[KIND[dKind(d)][0],B&&d.title&&d.title!==B.title?d.title:'',d.by?mem(d.by)+' 上傳':''].filter(x=>x&&x!=='—').join('・');
   $('#vn').textContent=(V.i+1)+' / '+V.list.length;
   document.querySelector('[data-v=prev]').disabled=V.i===0;document.querySelector('[data-v=next]').disabled=V.i===V.list.length-1;
-  const del=document.querySelector('[data-v=del]');del.hidden=!can();delete del.dataset.sure;del.textContent='刪除';
+  const del=document.querySelector('[data-v=del]');del.hidden=d.local?false:!can();delete del.dataset.sure;del.textContent='刪除';
   const o=$('#vo');o.removeAttribute('href');o.textContent=d.type==='pdf'?'開啟 PDF':'開啟原檔';
   vb.classList.remove('z');vb.innerHTML='<p style="opacity:.7">載入中…</p>';
   try{
     const u=await getUrl(d);if(V.list[V.i]!==d)return;
-    o.href=u;o.download=dLabel(d)+(d.type==='pdf'?'.pdf':'.jpg');
-    if(d.type==='pdf'){try{await pdfPages(d,bytes[d.id],vb)}catch(e){vb.innerHTML='<iframe title="'+esc(dLabel(d))+'" src="'+u+'"></iframe>'}}
-    else vb.innerHTML='<img alt="'+esc(dLabel(d))+'" src="'+u+'">';
+    o.href=u;o.download=nm+(d.type==='pdf'?'.pdf':'.jpg');
+    if(d.type==='pdf'){try{await pdfPages(d,bytes[d.id],vb)}catch(e){vb.innerHTML='<iframe title="'+esc(nm)+'" src="'+u+'"></iframe>'}}
+    else vb.innerHTML='<img alt="'+esc(nm)+'" src="'+u+'">';
   }catch(e){vb.innerHTML='<p style="opacity:.7">'+(navigator.onLine?'載入失敗，請再試一次':'離線中，連上網路後再打開')+'</p>'}
 }
-function openDoc(id,g){const L=g==='all'?[...S.docs].sort(dSort):g.startsWith('k:')?[...S.docs].filter(d=>dKind(d)===g.slice(2)).sort(dSort):docsOf(g);V={list:L,i:Math.max(0,L.findIndex(d=>d.id===id))};$('#viewer').classList.add('on');showDoc()}
+function openDoc(id,g){const L=g==='my'?[...MY].sort(mySort):g==='all'?[...S.docs].sort(dSort):g.startsWith('k:')?[...S.docs].filter(d=>dKind(d)===g.slice(2)).sort(dSort):docsOf(g);V={list:L,i:Math.max(0,L.findIndex(d=>d.id===id))};$('#viewer').classList.add('on');showDoc()}
 const closeV=()=>{$('#viewer').classList.remove('on');$('#vb').innerHTML=''};
 $('#viewer').addEventListener('click',async e=>{
   const b=e.target.closest('[data-v]');
@@ -606,6 +635,7 @@ $('#viewer').addEventListener('click',async e=>{
   if(v==='del'){
     if(!b.dataset.sure){b.dataset.sure=1;b.textContent='再按一次確定';return}
     const d=V.list[V.i];
+    if(d.local){try{await idbDo('readwrite',q=>q.delete(d.id));MY=MY.filter(x=>x.id!==d.id);V.list.splice(V.i,1);if(V.i>=V.list.length)V.i--;toast('已刪除');render();showDoc()}catch(err){toast('刪除失敗，請再試一次。')}return}
     try{const q=await getDocs(fcol(fs,BASE+'docs/'+d.id+'/parts'));const w=writeBatch(fs);q.docs.forEach(x=>w.delete(x.ref));w.delete(fdoc(fs,BASE+'docs/'+d.id));await w.commit();V.list.splice(V.i,1);if(V.i>=V.list.length)V.i--;toast('已刪除單據');showDoc()}catch(err){toast('刪除失敗，請再試一次。')}
   }
 });
@@ -624,6 +654,7 @@ const COL=c=>c==='exp'?'expenses':c;
 async function save(e){
   e.preventDefault();if(!cur)return;
   if(cur.coll==='who')return addMember();
+  if(cur.coll==='up'||cur.coll==='myup')return;
   if(cur.coll==='pack'){const fd=new FormData($('#pane')),o={group:String(fd.get('group')||'').trim()||'其他',text:String(fd.get('text')||'').trim(),note:String(fd.get('note')||'').trim()};if(!o.text)return toast('請先填寫名稱');const L=myPack();if(cur.id){const x=L.find(y=>y.id===cur.id);if(x)Object.assign(x,o)}else L.push({id:'p'+Date.now().toString(36),order:Date.now(),...o});setMyPack(L);close();render();return}
   const fd=new FormData($('#pane'));
   try{
@@ -679,7 +710,7 @@ $('#main').addEventListener('click',async e=>{
   if(e.target.closest('[data-grip]'))return;
   const dd=e.target.closest('.day');if(dd){day=+dd.dataset.d;return render()}
   const a=e.target.closest('[data-act]');
-  if(a){e.preventDefault();const t=a.dataset.act;if(t==='meta')return openMeta();if(t==='poll')return open('polls');if(t==='up')return openUp('');if(t==='who')return openWho();if(t==='dayt')return openDayT();if(t==='packreset'){LS.set('okinawa-pack','[]');return render()}if(t==='key'){const v=($('#f_key')?.value||'').match(/([a-f0-9]{24,64})/);if(!v)return toast('連結不完整，請重新複製');LS.set('okinawa-key',v[1]);return location.replace(location.pathname)}if(t==='share'){try{await navigator.clipboard.writeText(shareUrl());toast('已複製秘密連結')}catch(e){toast(shareUrl())}return}if(t==='noinst'){LS.set('okinawa-inst','x');return render()}if(t==='install'&&deferred){deferred.prompt();deferred=null;return render()}}
+  if(a){e.preventDefault();const t=a.dataset.act;if(t==='meta')return openMeta();if(t==='poll')return open('polls');if(t==='up')return openUp('');if(t==='myup')return openMyUp();if(t==='who')return openWho();if(t==='dayt')return openDayT();if(t==='packreset'){LS.set('okinawa-pack','[]');return render()}if(t==='key'){const v=($('#f_key')?.value||'').match(/([a-f0-9]{24,64})/);if(!v)return toast('連結不完整，請重新複製');LS.set('okinawa-key',v[1]);return location.replace(location.pathname)}if(t==='share'){try{await navigator.clipboard.writeText(shareUrl());toast('已複製秘密連結')}catch(e){toast(shareUrl())}return}if(t==='noinst'){LS.set('okinawa-inst','x');return render()}if(t==='install'&&deferred){deferred.prompt();deferred=null;return render()}}
   const dc=e.target.closest('[data-doc]');if(dc)return openDoc(dc.dataset.doc,dc.dataset.g);
   const dkb=e.target.closest('[data-dk]');if(dkb){dk=dkb.dataset.dk;LS.set('okinawa-dk',dk);render();return}
   const sg=e.target.closest('[data-seg]');if(sg){seg=sg.dataset.seg;LS.set('okinawa-seg',seg);render();return}
