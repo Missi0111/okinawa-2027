@@ -80,6 +80,9 @@ h1{margin:0;font-size:30px;font-weight:900;line-height:1.1;letter-spacing:-.01em
 .orow .grip{width:32px;height:44px;margin:0}
 .orow.drag{background:var(--cell2)}
 .tdl{padding-bottom:6px}
+.priv{display:flex;align-items:center;gap:6px;font-weight:800}
+.priv svg{width:15px;height:15px;flex:none}
+.inst2 .priv{margin:2px 0 4px;color:var(--ink)}
 .tdl .dlh{display:flex;align-items:center;gap:8px;padding:14px 18px 6px;font-size:13px;color:var(--sec)}
 .tdl .dlh b{font-weight:800;letter-spacing:.02em}
 .tdl .dlh span{margin-left:auto;font:800 12px Nunito,sans-serif}
@@ -405,6 +408,11 @@ function vMoney(){
   return h;
 }
 let seg=['todo','poll','pack','note'].includes(LS.get('okinawa-seg'))?LS.get('okinawa-seg'):'todo';
+// 我的行李：只存在這支手機（localStorage），不同步。第一次打開時，用團體共用的建議清單當起點複製一份。
+const MP='okinawa-mypack';
+const myPack=()=>{let v=null;try{v=JSON.parse(LS.get(MP)||'null')}catch(e){}if(!Array.isArray(v)){if(!S.pack.length)return [];v=S.pack.map(x=>({id:x.id,group:x.group||'其他',text:x.text||'',note:x.note||'',order:x.order||0}));LS.set(MP,JSON.stringify(v))}return v};
+const setMyPack=v=>LS.set(MP,JSON.stringify(v));
+const lock='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="11" width="14" height="10" rx="2.5"/><path d="M8 11V8a4 4 0 018 0v3"/></svg>';
 const packed=()=>{try{return new Set(JSON.parse(LS.get('okinawa-pack')||'[]'))}catch(e){return new Set()}};
 const openN=new Set();
 const chev='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg>';
@@ -423,9 +431,9 @@ function md(s){
   return h+(ul?'</ul>':'');
 }
 function vPack(){
-  const P=[...S.pack].sort((a,b)=>(a.order||0)-(b.order||0)),ck=packed(),G=[];
+  const P=[...myPack()].sort((a,b)=>(a.order||0)-(b.order||0)),ck=packed(),G=[];
   P.forEach(x=>{const g=x.group||'其他';if(!G.includes(g))G.push(g)});
-  let h='<div class="card inst2" style="background:var(--butter)"><div style="flex:1"><b>已準備 '+P.filter(x=>ck.has(x.id)).length+' / '+P.length+'</b><p>勾選只存在你自己的手機，每個人各自打勾。清單內容大家共用，可以新增或修改。</p></div>'+(ck.size?'<button type="button" class="go2" data-act="packreset">重設</button>':'')+'</div>';
+  let h='<div class="card inst2" style="background:var(--butter)"><div style="flex:1"><b>已準備 '+P.filter(x=>ck.has(x.id)).length+' / '+P.length+'</b><p class="priv">'+lock+'只有你看得到</p><p>這份清單和勾選都只存在你這支手機，不會同步給其他人，可以自由新增、刪除、排序。換手機或清除瀏覽資料會消失。</p></div>'+(ck.size?'<button type="button" class="go2" data-act="packreset">重設</button>':'')+'</div>';
   h+='<div class="card note2"><b>托運與隨身規定</b><ul><li>只能托運：大於 100ml 的液體、酒、防狼噴霧、<b>不可摺疊</b>的雨傘</li><li>只能隨身：行動電源、備用電池、打火機（每人限一個）</li><li>隨身液體：每瓶 100ml 以下，全部裝進一個可重複密封的透明袋（約 20×20cm，總量 1 公升內），每人一袋</li></ul></div>';
   for(const g of G){const L=P.filter(x=>(x.group||'其他')===g);h+='<div class="sh"><h2>'+esc(g)+'</h2><span>'+L.filter(x=>ck.has(x.id)).length+' / '+L.length+'</span></div><div class="card ls" data-dl="pack">'+L.map(x=>'<div class="r'+(ck.has(x.id)?' done':'')+'" data-e="pack" data-id="'+esc(x.id)+'"><button type="button" class="ck" role="checkbox" aria-label="已準備" aria-checked="'+ck.has(x.id)+'" data-pk="'+esc(x.id)+'">'+tick+'</button><div class="m"><div class="t1">'+esc(x.text)+'</div>'+(x.note?'<div class="t2">'+esc(x.note)+'</div>':'')+'</div>'+dgrip(L.length)+'</div>').join('')+'</div>'}
   return P.length?h:h+'<div class="card"><p class="empty">還沒有行李清單，按下方＋新增</p></div>';
@@ -442,7 +450,7 @@ function vPolls(){
 
 function vList(){
   const T=[...S.todos].sort((a,b)=>(a.order||0)-(b.order||0)),TO=T.filter(t=>!t.done),TD=T.filter(t=>t.done);
-  let h=top('出發前要搞定的事','清單')+'<div class="seg" role="tablist" aria-label="清單分類">'+[['todo','待辦'],['poll','投票'],['pack','行李'],['note','須知']].map(([k,l])=>'<button type="button" role="tab" aria-selected="'+(seg===k)+'" data-seg="'+k+'">'+l+'</button>').join('')+'</div>';
+  let h=top('出發前要搞定的事','清單')+'<div class="seg" role="tablist" aria-label="清單分類">'+[['todo','待辦'],['poll','投票'],['pack','我的行李'],['note','須知']].map(([k,l])=>'<button type="button" role="tab" aria-selected="'+(seg===k)+'" data-seg="'+k+'">'+l+'</button>').join('')+'</div>';
   if(seg==='pack')return h+vPack();
   if(seg==='note')return h+vNotes();
   if(seg==='poll')return h+vPolls();
@@ -482,7 +490,7 @@ function field([k,l,t,o],v){
   if(t==='pri'){const cv=PRI.some(p=>p[0]===v)?v:'mid';return '<div class="f"><label id="l_pri">'+l+'</label><div class="chips pri" role="radiogroup" aria-labelledby="l_pri">'+PRI.map(([a,b])=>'<label data-p="'+a+'"><input type="radio" name="'+k+'" value="'+a+'"'+(cv===a?' checked':'')+'>'+b+'</label>').join('')+'</div></div>'}
   if(t==='chips'){const sel=v||S.meta.members.map(m=>m.id);return '<div class="f"><label>'+l+'</label><div class="chips">'+S.meta.members.map(m=>'<label><input type="checkbox" name="among" value="'+esc(m.id)+'"'+(sel.includes(m.id)?' checked':'')+'>'+esc(m.name)+'</label>').join('')+'</div></div>'}
   if(t==='opts'){const L=v&&v.length?v:['',''];return '<div class="f"><label id="l_opts">'+l+'</label><div class="opts" data-dl="opts" role="group" aria-labelledby="l_opts">'+L.map((x,i)=>orow(x,v&&v.length?i:'',i)).join('')+'</div><button type="button" class="addopt" data-act="addopt"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>新增選項</button></div>'}
-  if(t==='grp'){const G=[...new Set(S.pack.map(x=>x.group).filter(Boolean))];return '<div class="f"><label for="'+id+'">'+l+'</label><input id="'+id+'" name="'+k+'" type="text" list="dl_grp" autocomplete="off" placeholder="'+esc(o)+'" value="'+esc(v??'')+'"><datalist id="dl_grp">'+G.map(g=>'<option value="'+esc(g)+'">').join('')+'</datalist></div>'}
+  if(t==='grp'){const G=[...new Set(myPack().map(x=>x.group).filter(Boolean))];return '<div class="f"><label for="'+id+'">'+l+'</label><input id="'+id+'" name="'+k+'" type="text" list="dl_grp" autocomplete="off" placeholder="'+esc(o)+'" value="'+esc(v??'')+'"><datalist id="dl_grp">'+G.map(g=>'<option value="'+esc(g)+'">').join('')+'</datalist></div>'}
   if(t==='area')return '<div class="f"><label for="'+id+'">'+l+'</label><textarea id="'+id+'" name="'+k+'">'+esc(v)+'</textarea></div>';
   return '<div class="f"><label for="'+id+'">'+l+'</label><input id="'+id+'" name="'+k+'" '+(t==='number'?'type="number" inputmode="decimal" step="any"':'type="text"')+(o?' placeholder="'+esc(o)+'"':'')+' value="'+esc(v)+'"></div>';
 }
@@ -492,10 +500,10 @@ const bar=t=>'<div class="grab"></div><div class="pbar"><h2>'+t+'</h2><button ty
 function openSheet(html){$('#pane').innerHTML=html;$('#sheet').classList.add('on');$('#pane').scrollTop=0;if($('#pane .opts'))renum()}
 function open(coll,id){
   if(!db)return toast(noCfg?'請先完成 Firebase 設定。':'還在連線，請稍等一下。');
-  const src={items:S.items,info:S.info,exp:S.exp,todos:S.todos,polls:S.polls,pack:S.pack,notes:S.notes}[coll];
+  const src={items:S.items,info:S.info,exp:S.exp,todos:S.todos,polls:S.polls,pack:myPack(),notes:S.notes}[coll];
   const x=id?{...(src.find(d=>d.id===id)||{})}:{day,kind:'other',cur:'JPY',status:'待訂',payer:S.meta.members[0]?.id};
   cur={coll,id,x};
-  openSheet(bar((id?'編輯':'新增')+TT[coll])+'<div class="card">'+F[coll].map(f=>field(f,x[f[0]])).join('')+'</div>'+(coll==='info'?(id?'<div class="sh"><h2>單據</h2><button type="button" data-act="up">＋ 上傳單據</button></div>'+(docsOf(id).length?'<div class="card docs">'+docsOf(id).map(d=>tile(d,id)).join('')+'</div>':'<p class="note">還沒有單據</p>'):'<p class="note">儲存後就能上傳這筆訂位的單據。</p>'):'')+'<button class="save" type="submit">儲存</button>'+(id?'<button type="button" class="delb" data-act="del">刪除此'+TT[coll]+'</button>':''));
+  openSheet(bar((id?'編輯':'新增')+TT[coll])+'<div class="card">'+F[coll].map(f=>field(f,x[f[0]])).join('')+'</div>'+(coll==='info'?(id?'<div class="sh"><h2>單據</h2><button type="button" data-act="up">＋ 上傳單據</button></div>'+(docsOf(id).length?'<div class="card docs">'+docsOf(id).map(d=>tile(d,id)).join('')+'</div>':'<p class="note">還沒有單據</p>'):'<p class="note">儲存後就能上傳這筆訂位的單據。</p>'):'')+(coll==='pack'?'<p class="note priv">'+lock+'只存在你這支手機，其他人看不到。</p>':'')+'<button class="save" type="submit">儲存</button>'+(id?'<button type="button" class="delb" data-act="del">刪除此'+TT[coll]+'</button>':''));
 }
 function openMeta(){
   cur={coll:'meta'};
@@ -616,6 +624,7 @@ const COL=c=>c==='exp'?'expenses':c;
 async function save(e){
   e.preventDefault();if(!cur)return;
   if(cur.coll==='who')return addMember();
+  if(cur.coll==='pack'){const fd=new FormData($('#pane')),o={group:String(fd.get('group')||'').trim()||'其他',text:String(fd.get('text')||'').trim(),note:String(fd.get('note')||'').trim()};if(!o.text)return toast('請先填寫名稱');const L=myPack();if(cur.id){const x=L.find(y=>y.id===cur.id);if(x)Object.assign(x,o)}else L.push({id:'p'+Date.now().toString(36),order:Date.now(),...o});setMyPack(L);close();render();return}
   const fd=new FormData($('#pane'));
   try{
     if(cur.coll==='dayt'){
@@ -658,7 +667,8 @@ $('#sheet').addEventListener('click',async e=>{
   const dc=e.target.closest('[data-doc]');if(dc){close();return openDoc(dc.dataset.doc,dc.dataset.g)}
   const w=e.target.closest('[data-who]');if(w){me=w.dataset.who;LS.set('okinawa-me',me);close();render();return toast('你好，'+mem(me))}
   if(a?.dataset.act==='del'&&cur?.id){
-    if(a.dataset.sure){try{await db.collection(COL(cur.coll)).doc(cur.id).delete();close()}catch(err){toast('刪除失敗，請再試一次。')}}
+    if(a.dataset.sure&&cur.coll==='pack'){setMyPack(myPack().filter(x=>x.id!==cur.id));close();render()}
+    else if(a.dataset.sure){try{await db.collection(COL(cur.coll)).doc(cur.id).delete();close()}catch(err){toast('刪除失敗，請再試一次。')}}
     else{a.dataset.sure=1;a.textContent='再按一次確定刪除'}
   }
 });
@@ -689,6 +699,7 @@ const DL={items:['items','pos'],info:['info','order'],pack:['pack','order'],note
 async function commitDL(list,els){
   const dl=list.dataset.dl;
   if(dl==='opts'){els.forEach(x=>{x.style.transform='';x.classList.remove('drag');list.append(x)});list.classList.remove('on');renum();return}
+  if(dl==='pack'){const L=myPack();let k=0;els.forEach(el=>{const x=L.find(y=>y.id===el.dataset.id);if(x)x.order=k++});setMyPack(L);render();return}
   const [col,f]=DL[dl],arr=S[col];let p='high',n=0;const ups=[];
   for(const el of els){if(el.classList.contains('dlh')){p=el.dataset.p;continue}const id=el.dataset.id;if(!id)continue;const o={[f]:n++};if(dl==='todos')o.p=p;ups.push([id,o]);const x=arr.find(y=>y.id===id);if(x)Object.assign(x,o)}
   render();
