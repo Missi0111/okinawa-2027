@@ -59,6 +59,8 @@ h1{margin:0;font-size:30px;font-weight:900;line-height:1.1;letter-spacing:-.01em
 .sh h2{margin:0;font-size:20px;font-weight:900}
 .sh span,.sh button{font-size:14px;color:var(--sec);font-weight:700}
 .sh button{border:0;background:none;color:var(--g);cursor:pointer;padding:0}
+.sh h2 .dt{display:inline-flex;align-items:center;gap:8px;font:inherit;color:var(--ink);text-align:left;min-height:32px}
+.dt svg{flex:none;width:28px;height:28px;padding:6px;border-radius:50%;background:var(--cell2);color:var(--sec)}
 .it{display:flex;gap:14px;align-items:flex-start;padding:16px;border-radius:22px;background:var(--cell);box-shadow:var(--sh);margin-bottom:10px;cursor:pointer}
 .it:active{transform:scale(.99)}
 .dot{flex:none;width:46px;height:46px;border-radius:50%;display:grid;place-items:center;font-size:17px;font-weight:900}
@@ -265,7 +267,8 @@ function vPlan(){
   h+='<div class="card sum"><div class="ring"><svg viewBox="0 0 132 132"><circle cx="66" cy="66" r="56" fill="none" stroke="var(--cell2)" stroke-width="12"/><circle class="pr" cx="66" cy="66" r="56" fill="none" stroke="var(--g)" stroke-width="12" stroke-linecap="round" stroke-dasharray="'+C+'" stroke-dashoffset="'+C*(1-p)+'"/></svg><div><b>'+d+'</b><span>天後出發</span></div></div><div class="mac"><p style="font-size:13px;color:var(--sec)">準備進度 '+Math.round(p*100)+'%</p>'+mac.map(m=>'<div><p>'+m[0]+'<span>'+m[1]+' / '+m[2]+'</span></p><div class="bar"><i style="width:'+frac(m[1],m[2])*100+'%;background:var('+m[3]+')"></i></div></div>').join('')+'</div></div>';
   h+='<div class="week" role="toolbar" aria-label="選擇天數">'+DAYS.map((x,i)=>'<button class="day" aria-pressed="'+(day===i+1)+'" data-d="'+(i+1)+'"><small>週'+x[1]+'</small><b>'+x[2]+'</b><small>'+x[0]+'</small></button>').join('')+'</div>';
   const L=S.items.filter(x=>+x.day===day).sort(sortI);
-  h+='<div class="sh"><h2>'+esc(S.meta.days[day-1]||DAYS[day-1][0])+'</h2><span>'+(day<5?'4':'5')+'/'+DAYS[day-1][2]+'・'+L.length+' 站</span></div>';
+  const dt=esc(S.meta.days[day-1]||'第 '+day+' 天');
+  h+='<div class="sh"><h2>'+(can()?'<button type="button" class="dt" data-act="dayt" aria-label="編輯每日標題">'+dt+'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h4L19 9l-4-4L4 16z"/><path d="M13.5 6.5l4 4"/></svg></button>':dt)+'</h2><span>'+(day<5?'4':'5')+'/'+DAYS[day-1][2]+'・'+L.length+' 站</span></div>';
   h+=L.length?L.map((x,i)=>'<div class="it" data-e="items" data-id="'+esc(x.id)+'"><span class="dot" style="background:var('+PAL[i%PAL.length]+')">'+(i+1)+'</span><div class="m"><b>'+esc(x.title)+'</b>'+(x.time||x.dur?'<div class="meta">'+(x.time?'<span>'+esc(x.time)+'</span>':'')+(x.dur?'<span>'+esc(x.dur)+'</span>':'')+'</div>':'')+(x.note?'<p>'+esc(x.note)+'</p>':'')+(x.place?'<a class="link" target="_blank" rel="noopener" href="https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(x.place)+'">'+pin+esc(x.place)+'</a>':'')+'</div>'+(can()?go:'')+'</div>').join(''):'<div class="card"><p class="empty">這天還沒有安排，按下方＋新增</p></div>';
   return h;
 }
@@ -355,6 +358,11 @@ function open(coll,id){
 function openMeta(){
   cur={coll:'meta'};
   openSheet(bar('匯率與成員')+'<div class="card"><div class="f"><label for="f_rate">1 日圓 = ? 台幣</label><input id="f_rate" name="rate" type="number" step="any" inputmode="decimal" value="'+esc(S.meta.rate)+'"></div><div class="f"><label for="f_mem">成員（一行一位，可直接改名）</label><textarea id="f_mem" name="mem" style="min-height:220px">'+esc(S.meta.members.map(m=>m.name).join('\n'))+'</textarea></div></div><p class="note">改名不影響已記的帳；刪掉某一行，那個人的帳會從分帳中移除。</p><button class="save" type="submit">儲存</button>');
+}
+function openDayT(){
+  cur={coll:'dayt'};
+  openSheet(bar('每日標題')+'<div class="card">'+DAYS.map((d,i)=>'<div class="f"><label for="f_d'+i+'">'+d[0]+'・'+(i<4?'4':'5')+'/'+d[2]+' 週'+d[1]+'</label><input id="f_d'+i+'" name="d'+i+'" type="text" placeholder="第 '+(i+1)+' 天" autocomplete="off" value="'+esc(S.meta.days[i]||'')+'"></div>').join('')+'</div><p class="note">顯示在行程頁每天的最上面，例如「北部・水族館／古宇利」。空白就顯示「第幾天」。</p><button class="save" type="submit">儲存</button>');
+  setTimeout(()=>{const x=$('#f_d'+(day-1));if(x&&matchMedia('(hover:hover)').matches)x.focus()},50);
 }
 function openWho(){
   cur={coll:'who'};
@@ -459,7 +467,9 @@ async function save(e){
   e.preventDefault();if(!cur)return;
   const fd=new FormData($('#pane'));
   try{
-    if(cur.coll==='meta'){
+    if(cur.coll==='dayt'){
+      await db.doc('trip/meta').update({days:DAYS.map((_,i)=>String(fd.get('d'+i)||'').trim())});
+    }else if(cur.coll==='meta'){
       const names=String(fd.get('mem')).split('\n').map(s=>s.trim()).filter(Boolean),old=S.meta.members;
       const members=names.map((n,i)=>({id:old[i]?.id||'m'+Date.now().toString(36)+i,name:n}));
       await db.doc('trip/meta').set({...S.meta,rate:+fd.get('rate')||0,members});
@@ -495,7 +505,7 @@ $('#main').addEventListener('click',async e=>{
   const ds=e.target.closest('[data-slide]');if(ds){const sl=$('#slides');slideIdx=+ds.dataset.slide;sl.scrollTo({left:slideIdx*sl.clientWidth,behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'});document.querySelectorAll('.dots button').forEach((b,k)=>b.setAttribute('aria-current',k===slideIdx));return}
   const dd=e.target.closest('.day');if(dd){day=+dd.dataset.d;return render()}
   const a=e.target.closest('[data-act]');
-  if(a){e.preventDefault();const t=a.dataset.act;if(t==='meta')return openMeta();if(t==='poll')return open('polls');if(t==='up')return openUp('');if(t==='who')return openWho();if(t==='key'){const v=($('#f_key')?.value||'').match(/([a-f0-9]{24,64})/);if(!v)return toast('連結不完整，請重新複製');LS.set('okinawa-key',v[1]);return location.replace(location.pathname)}if(t==='share'){try{await navigator.clipboard.writeText(shareUrl());toast('已複製秘密連結')}catch(e){toast(shareUrl())}return}if(t==='noinst'){LS.set('okinawa-inst','x');return render()}if(t==='install'&&deferred){deferred.prompt();deferred=null;return render()}}
+  if(a){e.preventDefault();const t=a.dataset.act;if(t==='meta')return openMeta();if(t==='poll')return open('polls');if(t==='up')return openUp('');if(t==='who')return openWho();if(t==='dayt')return openDayT();if(t==='key'){const v=($('#f_key')?.value||'').match(/([a-f0-9]{24,64})/);if(!v)return toast('連結不完整，請重新複製');LS.set('okinawa-key',v[1]);return location.replace(location.pathname)}if(t==='share'){try{await navigator.clipboard.writeText(shareUrl());toast('已複製秘密連結')}catch(e){toast(shareUrl())}return}if(t==='noinst'){LS.set('okinawa-inst','x');return render()}if(t==='install'&&deferred){deferred.prompt();deferred=null;return render()}}
   const dc=e.target.closest('[data-doc]');if(dc)return openDoc(dc.dataset.doc,dc.dataset.g);
   const tg=e.target.closest('[data-tg]');
   if(tg){if(!db||!canW)return;const on=tg.getAttribute('aria-checked')!=='true';tg.setAttribute('aria-checked',on);try{await db.doc('todos/'+tg.dataset.tg).update({done:on})}catch(err){tg.setAttribute('aria-checked',!on)}return}
