@@ -59,6 +59,16 @@ h1{margin:0;font-size:30px;font-weight:900;line-height:1.1;letter-spacing:-.01em
 .sh h2{margin:0;font-size:20px;font-weight:900}
 .sh span,.sh button{font-size:14px;color:var(--sec);font-weight:700}
 .sh button{border:0;background:none;color:var(--g);cursor:pointer;padding:0}
+.sh .shr{display:flex;align-items:baseline;gap:14px}
+.sh .shr button{min-height:32px}
+.grpf .gnew{display:none;margin-top:10px}
+.grpf:has(input[value=__new]:checked) .gnew{display:block}
+.chips .gadd{background:none;box-shadow:inset 0 0 0 1.5px var(--sep);color:var(--g)}
+.chips .gadd:has(input:checked){background:var(--gd);box-shadow:none;color:#fff}
+.gpos{display:flex;align-items:center;gap:10px;padding-top:6px}
+.gpos span{flex:1;text-align:center;font-size:14px;color:var(--sec);font-weight:700}
+.gpos button{border:0;border-radius:999px;background:var(--cell2);color:var(--ink);font:inherit;font-size:14px;font-weight:800;min-height:40px;padding:0 16px;cursor:pointer}
+.gpos button:disabled{opacity:.35;cursor:default}
 .sh h2 .dt{display:inline-flex;align-items:center;gap:8px;font:inherit;color:var(--ink);text-align:left;min-height:32px}
 .dt svg{flex:none;width:28px;height:28px;padding:6px;border-radius:50%;background:var(--cell2);color:var(--sec)}
 .it{display:flex;gap:14px;align-items:flex-start;padding:16px;border-radius:22px;background:var(--cell);box-shadow:var(--sh);margin-bottom:10px;cursor:pointer}
@@ -444,6 +454,9 @@ const MP='okinawa-mypack';
 const myPack=()=>{let v=null;try{v=JSON.parse(LS.get(MP)||'null')}catch(e){}if(!Array.isArray(v)){if(!S.pack.length)return [];v=S.pack.map(x=>({id:x.id,group:x.group||'其他',text:x.text||'',note:x.note||'',order:x.order||0}));LS.set(MP,JSON.stringify(v))}return v};
 const setMyPack=v=>LS.set(MP,JSON.stringify(v));
 const lock='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="11" width="14" height="10" rx="2.5"/><path d="M8 11V8a4 4 0 018 0v3"/></svg>';
+const MG='okinawa-mygrp';
+const grpList=(P=myPack())=>{let o=[];try{o=JSON.parse(LS.get(MG)||'[]')}catch(e){}const seen=[];[...P].sort((a,b)=>(a.order||0)-(b.order||0)).forEach(x=>{const g=x.group||'其他';if(!seen.includes(g))seen.push(g)});return [...o.filter(g=>seen.includes(g)),...seen.filter(g=>!o.includes(g))]};
+const setGrp=L=>LS.set(MG,JSON.stringify(L));
 const packed=()=>{try{return new Set(JSON.parse(LS.get('okinawa-pack')||'[]'))}catch(e){return new Set()}};
 const openN=new Set();
 const chev='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg>';
@@ -462,11 +475,10 @@ function md(s){
   return h+(ul?'</ul>':'');
 }
 function vPack(){
-  const P=[...myPack()].sort((a,b)=>(a.order||0)-(b.order||0)),ck=packed(),G=[];
-  P.forEach(x=>{const g=x.group||'其他';if(!G.includes(g))G.push(g)});
+  const P=[...myPack()].sort((a,b)=>(a.order||0)-(b.order||0)),ck=packed(),G=grpList(P);
   let h='<div class="card inst2" style="background:var(--butter)"><div style="flex:1"><b>已準備 '+P.filter(x=>ck.has(x.id)).length+' / '+P.length+'</b><p class="priv">'+lock+'只有你看得到</p><p>這份清單和勾選都只存在你這支手機，不會同步給其他人，可以自由新增、刪除、排序。換手機或清除瀏覽資料會消失。</p></div>'+(ck.size?'<button type="button" class="go2" data-act="packreset">重設</button>':'')+'</div>';
   h+='<div class="card note2"><b>托運與隨身規定</b><ul><li>只能托運：大於 100ml 的液體、酒、防狼噴霧、<b>不可摺疊</b>的雨傘</li><li>只能隨身：行動電源、備用電池、打火機（每人限一個）</li><li>隨身液體：每瓶 100ml 以下，全部裝進一個可重複密封的透明袋（約 20×20cm，總量 1 公升內），每人一袋</li></ul></div>';
-  for(const g of G){const L=P.filter(x=>(x.group||'其他')===g);h+='<div class="sh"><h2>'+esc(g)+'</h2><span>'+L.filter(x=>ck.has(x.id)).length+' / '+L.length+'</span></div><div class="card ls" data-dl="pack">'+L.map(x=>'<div class="r'+(ck.has(x.id)?' done':'')+'" data-e="pack" data-id="'+esc(x.id)+'"><button type="button" class="ck" role="checkbox" aria-label="已準備" aria-checked="'+ck.has(x.id)+'" data-pk="'+esc(x.id)+'">'+tick+'</button><div class="m"><div class="t1">'+esc(x.text)+'</div>'+(x.note?'<div class="t2">'+esc(x.note)+'</div>':'')+'</div>'+dgrip(L.length)+'</div>').join('')+'</div>'}
+  for(const g of G){const L=P.filter(x=>(x.group||'其他')===g);h+='<div class="sh"><h2>'+esc(g)+'</h2><span class="shr"><span>'+L.filter(x=>ck.has(x.id)).length+' / '+L.length+'</span><button type="button" data-act="grp" data-g="'+esc(g)+'" aria-label="編輯分類 '+esc(g)+'">編輯</button></span></div><div class="card ls" data-dl="pack">'+L.map(x=>'<div class="r'+(ck.has(x.id)?' done':'')+'" data-e="pack" data-id="'+esc(x.id)+'"><button type="button" class="ck" role="checkbox" aria-label="已準備" aria-checked="'+ck.has(x.id)+'" data-pk="'+esc(x.id)+'">'+tick+'</button><div class="m"><div class="t1">'+esc(x.text)+'</div>'+(x.note?'<div class="t2">'+esc(x.note)+'</div>':'')+'</div>'+dgrip(L.length)+'</div>').join('')+'</div>'}
   return P.length?h:h+'<div class="card"><p class="empty">還沒有行李清單，按下方＋新增</p></div>';
 }
 function vNotes(){
@@ -524,7 +536,7 @@ function field([k,l,t,o],v){
   if(t==='pri'){const cv=PRI.some(p=>p[0]===v)?v:'mid';return '<div class="f"><label id="l_pri">'+l+'</label><div class="chips pri" role="radiogroup" aria-labelledby="l_pri">'+PRI.map(([a,b])=>'<label data-p="'+a+'"><input type="radio" name="'+k+'" value="'+a+'"'+(cv===a?' checked':'')+'>'+b+'</label>').join('')+'</div></div>'}
   if(t==='chips'){const sel=v||S.meta.members.map(m=>m.id);return '<div class="f"><label>'+l+'</label><div class="chips">'+S.meta.members.map(m=>'<label><input type="checkbox" name="among" value="'+esc(m.id)+'"'+(sel.includes(m.id)?' checked':'')+'>'+esc(m.name)+'</label>').join('')+'</div></div>'}
   if(t==='opts'){const L=v&&v.length?v:['',''];return '<div class="f"><label id="l_opts">'+l+'</label><div class="opts" data-dl="opts" role="group" aria-labelledby="l_opts">'+L.map((x,i)=>orow(x,v&&v.length?i:'',i,v&&v.length?(cur?.x?.notes||[])[i]:'')).join('')+'</div><button type="button" class="addopt" data-act="addopt"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>新增選項</button></div>'}
-  if(t==='grp'){const G=[...new Set(myPack().map(x=>x.group).filter(Boolean))];return '<div class="f"><label for="'+id+'">'+l+'</label><input id="'+id+'" name="'+k+'" type="text" list="dl_grp" autocomplete="off" placeholder="'+esc(o)+'" value="'+esc(v??'')+'"><datalist id="dl_grp">'+G.map(g=>'<option value="'+esc(g)+'">').join('')+'</datalist></div>'}
+  if(t==='grp'){const G=grpList(),cv=v||G[0]||'';return '<div class="f grpf"><label id="l_grp">'+l+'</label>'+(G.length?'<div class="chips" role="radiogroup" aria-labelledby="l_grp">'+G.map(g=>'<label><input type="radio" name="'+k+'" value="'+esc(g)+'"'+(cv===g?' checked':'')+'>'+esc(g)+'</label>').join('')+'<label class="gadd"><input type="radio" name="'+k+'" value="__new">＋ 新分類</label></div>':'<input type="radio" name="'+k+'" value="__new" checked hidden>')+'<input class="gnew" name="gnew" type="text" autocomplete="off" maxlength="20" aria-label="新分類名稱" placeholder="'+esc(o)+'"></div>'}
   if(t==='area')return '<div class="f"><label for="'+id+'">'+l+'</label><textarea id="'+id+'" name="'+k+'">'+esc(v)+'</textarea></div>';
   return '<div class="f"><label for="'+id+'">'+l+'</label><input id="'+id+'" name="'+k+'" '+(t==='number'?'type="number" inputmode="decimal" step="any"':'type="text"')+(o?' placeholder="'+esc(o)+'"':'')+' value="'+esc(v)+'"></div>';
 }
@@ -538,6 +550,11 @@ function open(coll,id){
   const x=id?{...(src.find(d=>d.id===id)||{})}:{day,kind:'other',cur:'JPY',status:'待訂',payer:S.meta.members[0]?.id};
   cur={coll,id,x};
   openSheet(bar((id?'編輯':'新增')+TT[coll])+'<div class="card">'+F[coll].map(f=>field(f,x[f[0]])).join('')+'</div>'+(coll==='info'?(id?'<div class="sh"><h2>單據</h2><button type="button" data-act="up">＋ 上傳單據</button></div>'+(docsOf(id).length?'<div class="card docs">'+docsOf(id).map(d=>tile(d,id)).join('')+'</div>':'<p class="note">還沒有單據</p>'):'<p class="note">儲存後就能上傳這筆訂位的單據。</p>'):'')+(coll==='pack'?'<p class="note priv">'+lock+'只存在你這支手機，其他人看不到。</p>':'')+'<button class="save" type="submit">儲存</button>'+(id?'<button type="button" class="delb" data-act="del">刪除此'+TT[coll]+'</button>':''));
+}
+function openGrp(g){
+  const G=grpList(),i=G.indexOf(g),n=myPack().filter(x=>(x.group||'其他')===g).length;if(i<0)return close();
+  cur={coll:'grp',g};
+  openSheet(bar('編輯分類')+'<div class="card"><div class="f"><label for="f_gname">分類名稱</label><input id="f_gname" name="gname" type="text" autocomplete="off" maxlength="20" value="'+esc(g)+'"></div><div class="f"><label id="l_gpos">位置</label><div class="gpos" role="group" aria-labelledby="l_gpos"><button type="button" data-act="gmove" data-d="-1"'+(i===0?' disabled':'')+'>往上移</button><span>第 '+(i+1)+' / '+G.length+' 個</span><button type="button" data-act="gmove" data-d="1"'+(i===G.length-1?' disabled':'')+'>往下移</button></div></div></div><p class="note">改名後，這個分類裡的 '+n+' 件物品會一起換過去；改成已經有的分類名稱，兩個分類會合併。</p><button class="save" type="submit">儲存</button><button type="button" class="delb" data-act="gdel">刪除整個分類（'+n+' 件物品）</button>');
 }
 function openMeta(){
   cur={coll:'meta'};
@@ -677,7 +694,8 @@ async function save(e){
   e.preventDefault();if(!cur)return;
   if(cur.coll==='who')return addMember();
   if(cur.coll==='up'||cur.coll==='myup')return;
-  if(cur.coll==='pack'){const fd=new FormData($('#pane')),o={group:String(fd.get('group')||'').trim()||'其他',text:String(fd.get('text')||'').trim(),note:String(fd.get('note')||'').trim()};if(!o.text)return toast('請先填寫名稱');const L=myPack();if(cur.id){const x=L.find(y=>y.id===cur.id);if(x)Object.assign(x,o)}else L.push({id:'p'+Date.now().toString(36),order:Date.now(),...o});setMyPack(L);close();render();return}
+  if(cur.coll==='grp'){const nm=String(new FormData($('#pane')).get('gname')||'').trim(),g=cur.g;if(!nm)return toast('請先填寫分類名稱');if(nm!==g){const G=grpList(),L=myPack();L.forEach(x=>{if((x.group||'其他')===g)x.group=nm});setMyPack(L);setGrp(G.includes(nm)?G.filter(x=>x!==g):G.map(x=>x===g?nm:x))}close();render();return}
+  if(cur.coll==='pack'){const fd=new FormData($('#pane')),o={group:(fd.get('group')==='__new'?String(fd.get('gnew')||''):String(fd.get('group')||'')).trim()||'其他',text:String(fd.get('text')||'').trim(),note:String(fd.get('note')||'').trim()};if(!o.text)return toast('請先填寫名稱');const L=myPack();if(cur.id){const x=L.find(y=>y.id===cur.id);if(x)Object.assign(x,o)}else L.push({id:'p'+Date.now().toString(36),order:Date.now(),...o});setMyPack(L);close();render();return}
   const fd=new FormData($('#pane'));
   try{
     if(cur.coll==='dayt'){
@@ -719,6 +737,8 @@ $('#sheet').addEventListener('click',async e=>{
   if(a?.dataset.act==='up'){const id=cur?.coll==='info'?cur.id:'';return openUp(id)}
   const dc=e.target.closest('[data-doc]');if(dc){close();return openDoc(dc.dataset.doc,dc.dataset.g)}
   const w=e.target.closest('[data-who]');if(w){me=w.dataset.who;LS.set('okinawa-me',me);close();render();return toast('你好，'+mem(me))}
+  if(a?.dataset.act==='gmove'&&cur?.coll==='grp'){const G=grpList(),i=G.indexOf(cur.g),j=i+ +a.dataset.d;if(i<0||j<0||j>=G.length)return;[G[i],G[j]]=[G[j],G[i]];setGrp(G);render();openGrp(cur.g);return}
+  if(a?.dataset.act==='gdel'&&cur?.coll==='grp'){if(!a.dataset.sure){a.dataset.sure=1;a.textContent='再按一次，連同物品一起刪除';return}const L=myPack(),ids=new Set(L.filter(x=>(x.group||'其他')===cur.g).map(x=>x.id)),c=packed();ids.forEach(i=>c.delete(i));LS.set('okinawa-pack',JSON.stringify([...c]));setMyPack(L.filter(x=>!ids.has(x.id)));setGrp(grpList().filter(x=>x!==cur.g));close();render();return}
   if(a?.dataset.act==='del'&&cur?.id){
     if(a.dataset.sure&&cur.coll==='pack'){setMyPack(myPack().filter(x=>x.id!==cur.id));close();render()}
     else if(a.dataset.sure){try{await db.collection(COL(cur.coll)).doc(cur.id).delete();close()}catch(err){toast('刪除失敗，請再試一次。')}}
@@ -732,7 +752,7 @@ $('#main').addEventListener('click',async e=>{
   if(e.target.closest('[data-grip]'))return;
   const dd=e.target.closest('.day');if(dd){day=+dd.dataset.d;return render()}
   const a=e.target.closest('[data-act]');
-  if(a){e.preventDefault();const t=a.dataset.act;if(t==='meta')return openMeta();if(t==='poll')return open('polls');if(t==='up')return openUp('');if(t==='myup')return openMyUp();if(t==='who')return openWho();if(t==='dayt')return openDayT();if(t==='packreset'){LS.set('okinawa-pack','[]');return render()}if(t==='key'){const v=($('#f_key')?.value||'').match(/([a-f0-9]{24,64})/);if(!v)return toast('連結不完整，請重新複製');LS.set('okinawa-key',v[1]);return location.replace(location.pathname)}if(t==='share'){try{await navigator.clipboard.writeText(shareUrl());toast('已複製秘密連結')}catch(e){toast(shareUrl())}return}if(t==='noinst'){LS.set('okinawa-inst','x');return render()}if(t==='install'&&deferred){deferred.prompt();deferred=null;return render()}}
+  if(a){e.preventDefault();const t=a.dataset.act;if(t==='meta')return openMeta();if(t==='poll')return open('polls');if(t==='up')return openUp('');if(t==='myup')return openMyUp();if(t==='who')return openWho();if(t==='dayt')return openDayT();if(t==='grp')return openGrp(a.dataset.g);if(t==='packreset'){LS.set('okinawa-pack','[]');return render()}if(t==='key'){const v=($('#f_key')?.value||'').match(/([a-f0-9]{24,64})/);if(!v)return toast('連結不完整，請重新複製');LS.set('okinawa-key',v[1]);return location.replace(location.pathname)}if(t==='share'){try{await navigator.clipboard.writeText(shareUrl());toast('已複製秘密連結')}catch(e){toast(shareUrl())}return}if(t==='noinst'){LS.set('okinawa-inst','x');return render()}if(t==='install'&&deferred){deferred.prompt();deferred=null;return render()}}
   const dc=e.target.closest('[data-doc]');if(dc)return openDoc(dc.dataset.doc,dc.dataset.g);
   const dkb=e.target.closest('[data-dk]');if(dkb){dk=dkb.dataset.dk;LS.set('okinawa-dk',dk);render();return}
   const sg=e.target.closest('[data-seg]');if(sg){seg=sg.dataset.seg;LS.set('okinawa-seg',seg);render();return}
