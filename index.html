@@ -186,6 +186,19 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,te
 .doc b{font-size:13px;font-weight:800;line-height:1.3;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
 .doc small{display:flex;align-items:center;gap:5px;font-size:11px;font-weight:700;color:var(--sec);margin-top:-4px}
 .doc small::before{content:"";width:8px;height:8px;border-radius:50%;background:var(--k,var(--cell2));flex:none}
+.dkf{display:flex;gap:6px;overflow-x:auto;margin:0 0 12px;padding:2px 2px 4px;scrollbar-width:none}
+.dkf::-webkit-scrollbar{display:none}
+.dkf button{flex:none;display:flex;align-items:center;gap:6px;border:0;border-radius:999px;min-height:36px;padding:0 14px;background:light-dark(var(--cell2),#1c241f);color:var(--sec);font-size:14px;font-weight:800;cursor:pointer}
+.dkf button span{font:800 12px Nunito,sans-serif;opacity:.7}
+.dkf button[aria-pressed=true]{background:var(--gd);color:#fff}
+.dkf button[aria-pressed=true] span{opacity:.85}
+.dgs{padding:4px 0}
+.dg+.dg{border-top:1px solid var(--sep)}
+.dgh{display:flex;align-items:center;gap:8px;padding:14px 16px 0}
+.dgh b{flex:1;min-width:0;font-size:15px;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.dgh small{flex:none;font-size:12px;font-weight:700;color:var(--sec)}
+.dg .docs{padding:10px 16px 16px}
+.dg .doc i{background-position:top center;box-shadow:inset 0 0 0 1px var(--sep)}
 .doc.up i{background:none;border:2px dashed var(--sep);color:var(--g)}
 .doc.up i svg{width:26px;height:26px}
 .doc.up b{color:var(--g)}
@@ -327,6 +340,8 @@ const dLabel=d=>bk(d)?.title||d.title||KIND[dKind(d)]?.[0]||'單據';
 const dSort=(a,b)=>KO.indexOf(dKind(a))-KO.indexOf(dKind(b))||(bk(a)?.order||0)-(bk(b)?.order||0)||(a.ts||0)-(b.ts||0);
 const thumb=d=>d.thumb&&/^data:image\/jpeg;base64,[A-Za-z0-9+/=]+$/.test(d.thumb)?'background-image:url('+d.thumb+')':'';
 const tile=(d,g)=>'<button type="button" class="doc" data-doc="'+esc(d.id)+'" data-g="'+esc(g)+'" style="--k:var('+KIND[dKind(d)][1]+')"><i style="'+thumb(d)+'">'+(d.type==='pdf'?'PDF':'')+'</i><b>'+esc(dLabel(d))+'</b><small>'+esc(KIND[dKind(d)][0])+'</small></button>';
+const tile2=(d,g)=>{const c=d.named!==false&&d.title&&d.title!==bk(d)?.title?d.title:'';return '<button type="button" class="doc" data-doc="'+esc(d.id)+'" data-g="'+esc(g)+'" aria-label="'+esc(dLabel(d)+(c?' '+c:''))+'"><i style="'+thumb(d)+'">'+(d.type==='pdf'&&!d.thumb?'PDF':'')+'</i>'+(c?'<b>'+esc(c)+'</b>':'')+'</button>'};
+let dk=LS.get('okinawa-dk')||'all';
 const docsOf=id=>S.docs.filter(d=>d.infoId===id).sort(dSort);
 const att=id=>{const L=docsOf(id);return L.length?'<div class="att">'+L.slice(0,4).map((d,i)=>'<button type="button" data-doc="'+esc(d.id)+'" data-g="'+esc(id)+'" aria-label="單據 '+(i+1)+'" style="'+thumb(d)+'">'+(i===3&&L.length>4?'+'+(L.length-3):d.type==='pdf'&&!d.thumb?'PDF':'')+'</button>').join('')+'</div>':''};
 function vInfo(){
@@ -338,8 +353,14 @@ function vInfo(){
   }
   if(!S.info.length)h+='<div class="card"><p class="empty">還沒有資料，按下方＋新增</p></div>';
   if(noKey)return h;
-  const D=[...S.docs].sort(dSort);
-  h+='<div class="sh"><h2>單據</h2><span>'+D.length+' 份</span></div><div class="card docs">'+(can()?'<button type="button" class="doc up" data-act="up"><i>'+plus+'</i><b>上傳單據</b><small style="visibility:hidden">.</small></button>':'')+D.map(d=>tile(d,'all')).join('')+'</div>'+(D.length?'':'<p class="note">訂房確認信、餐廳收據，拍照、截圖或 PDF 都可以上傳。</p>');
+  const D=[...S.docs].sort(dSort),ks=KO.filter(k=>D.some(d=>dKind(d)===k));
+  if(dk!=='all'&&!ks.includes(dk))dk='all';
+  h+='<div class="sh"><h2>單據</h2>'+(can()?'<button type="button" data-act="up">＋ 上傳單據</button>':'')+'</div>';
+  if(!D.length)return h+'<div class="card"><p class="empty">訂房確認信、餐廳收據，拍照、截圖或 PDF 都可以上傳。</p></div>';
+  if(ks.length>1)h+='<div class="dkf" role="group" aria-label="單據分類">'+[['all','全部',D.length],...ks.map(k=>[k,KIND[k][0],D.filter(d=>dKind(d)===k).length])].map(([k,l,n])=>'<button type="button" data-dk="'+k+'" aria-pressed="'+(dk===k)+'">'+l+'<span>'+n+'</span></button>').join('')+'</div>';
+  const V2=D.filter(d=>dk==='all'||dKind(d)===dk),G=[];
+  for(const d of V2){const key=d.infoId&&bk(d)?d.infoId:'_'+dKind(d);let g=G.find(x=>x.key===key);if(!g)G.push(g={key,k:dKind(d),t:bk(d)?.title||'未指定訂位',L:[]});g.L.push(d)}
+  h+='<div class="card dgs">'+G.map(g=>'<section class="dg"><div class="dgh"><b>'+esc(g.t)+'</b><small>'+esc(KIND[g.k][0])+'・'+g.L.length+' 份</small></div><div class="docs">'+g.L.map(d=>tile2(d,dk==='all'?'all':'k:'+dk)).join('')+'</div></section>').join('')+'</div>';
   return h;
 }
 function vMoney(){
@@ -496,7 +517,7 @@ async function upload(files){
   let ok=0,slow=false;
   for(const [i,f] of [...files].entries()){
     st.textContent='上傳中 '+(i+1)+' / '+files.length+'…';
-    try{const p=await prep(f);const r=await putDoc(p,{infoId:bkId,kind:B?.kind||'other',title:dt||f.name.replace(/\.[^.]+$/,'')});if(r==='slow')slow=true;ok++}
+    try{const p=await prep(f);const r=await putDoc(p,{infoId:bkId,kind:B?.kind||'other',title:dt||f.name.replace(/\.[^.]+$/,''),named:!!dt});if(r==='slow')slow=true;ok++}
     catch(e){toast(e?.message==='big'?f.name+' 超過 8MB，請改傳截圖':e?.code==='permission-denied'?'沒有寫入權限：請檢查 Firestore 規則。':f.name+' 上傳失敗，請再試一次')}
   }
   if(ok){close();toast(slow?'網路較慢，單據會在背景繼續上傳':'已上傳 '+ok+' 份單據')}else st.textContent='';
@@ -537,7 +558,7 @@ async function showDoc(){
     else vb.innerHTML='<img alt="'+esc(dLabel(d))+'" src="'+u+'">';
   }catch(e){vb.innerHTML='<p style="opacity:.7">'+(navigator.onLine?'載入失敗，請再試一次':'離線中，連上網路後再打開')+'</p>'}
 }
-function openDoc(id,g){const L=g==='all'?[...S.docs].sort(dSort):docsOf(g);V={list:L,i:Math.max(0,L.findIndex(d=>d.id===id))};$('#viewer').classList.add('on');showDoc()}
+function openDoc(id,g){const L=g==='all'?[...S.docs].sort(dSort):g.startsWith('k:')?[...S.docs].filter(d=>dKind(d)===g.slice(2)).sort(dSort):docsOf(g);V={list:L,i:Math.max(0,L.findIndex(d=>d.id===id))};$('#viewer').classList.add('on');showDoc()}
 const closeV=()=>{$('#viewer').classList.remove('on');$('#vb').innerHTML=''};
 $('#viewer').addEventListener('click',async e=>{
   const b=e.target.closest('[data-v]');
@@ -622,6 +643,7 @@ $('#main').addEventListener('click',async e=>{
   const a=e.target.closest('[data-act]');
   if(a){e.preventDefault();const t=a.dataset.act;if(t==='meta')return openMeta();if(t==='poll')return open('polls');if(t==='up')return openUp('');if(t==='who')return openWho();if(t==='dayt')return openDayT();if(t==='packreset'){LS.set('okinawa-pack','[]');return render()}if(t==='key'){const v=($('#f_key')?.value||'').match(/([a-f0-9]{24,64})/);if(!v)return toast('連結不完整，請重新複製');LS.set('okinawa-key',v[1]);return location.replace(location.pathname)}if(t==='share'){try{await navigator.clipboard.writeText(shareUrl());toast('已複製秘密連結')}catch(e){toast(shareUrl())}return}if(t==='noinst'){LS.set('okinawa-inst','x');return render()}if(t==='install'&&deferred){deferred.prompt();deferred=null;return render()}}
   const dc=e.target.closest('[data-doc]');if(dc)return openDoc(dc.dataset.doc,dc.dataset.g);
+  const dkb=e.target.closest('[data-dk]');if(dkb){dk=dkb.dataset.dk;LS.set('okinawa-dk',dk);render();return}
   const sg=e.target.closest('[data-seg]');if(sg){seg=sg.dataset.seg;LS.set('okinawa-seg',seg);render();return}
   const pk=e.target.closest('[data-pk]');if(pk){const c=packed();c.has(pk.dataset.pk)?c.delete(pk.dataset.pk):c.add(pk.dataset.pk);LS.set('okinawa-pack',JSON.stringify([...c]));render();return}
   if(e.target.closest('summary'))return;
