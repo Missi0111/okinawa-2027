@@ -63,6 +63,14 @@ h1{margin:0;font-size:30px;font-weight:900;line-height:1.1;letter-spacing:-.01em
 .dt svg{flex:none;width:28px;height:28px;padding:6px;border-radius:50%;background:var(--cell2);color:var(--sec)}
 .it{display:flex;gap:14px;align-items:flex-start;padding:16px;border-radius:22px;background:var(--cell);box-shadow:var(--sh);margin-bottom:10px;cursor:pointer}
 .it:active{transform:scale(.99)}
+.grip{flex:none;align-self:center;width:36px;height:48px;margin:-8px -8px -8px 0;border:0;border-radius:12px;background:none;color:var(--sec);display:grid;place-items:center;cursor:grab;touch-action:none;-webkit-user-select:none;user-select:none}
+.grip svg{width:16px;height:16px}
+.grip:hover{background:var(--cell2)}
+.plist .it{position:relative;will-change:transform}
+@media(prefers-reduced-motion:no-preference){.plist.on .it:not(.drag){transition:transform .22s cubic-bezier(.2,.8,.2,1)}}
+.plist .it.drag{z-index:5;box-shadow:0 14px 34px light-dark(#3b2f1a38,#000a);cursor:grabbing}
+.plist .it.drag .grip{cursor:grabbing;background:var(--cell2);color:var(--ink)}
+body.dragging,body.dragging *{-webkit-user-select:none;user-select:none;cursor:grabbing}
 .dot{flex:none;width:46px;height:46px;border-radius:50%;display:grid;place-items:center;font-size:17px;font-weight:900}
 .it .m{flex:1}
 .it b{display:block;font-size:17px;font-weight:800;line-height:1.3}
@@ -253,6 +261,9 @@ const top=(k,t)=>'<div class="top"><div><small>'+k+'</small><h1>'+t+'</h1></div>
 const ini=id=>esc((mem(id).split('・').pop().trim()||'?')[0]);
 const ci=id=>PAL[Math.max(0,S.meta.members.findIndex(m=>m.id===id))%PAL.length];
 const sortI=(a,b)=>a.time&&b.time&&a.time!==b.time?(a.time<b.time?-1:1):(a.order||0)-(b.order||0);
+// 拖曳過的那天依 pos 排；沒拖曳過的照時間
+const dayList=d=>{const L=S.items.filter(x=>+x.day===d);return [...L.filter(x=>x.pos!=null).sort((a,b)=>a.pos-b.pos),...L.filter(x=>x.pos==null).sort(sortI)]};
+const grip='<svg viewBox="0 0 16 16" fill="currentColor"><circle cx="5.5" cy="3.5" r="1.5"/><circle cx="10.5" cy="3.5" r="1.5"/><circle cx="5.5" cy="8" r="1.5"/><circle cx="10.5" cy="8" r="1.5"/><circle cx="5.5" cy="12.5" r="1.5"/><circle cx="10.5" cy="12.5" r="1.5"/></svg>';
 const frac=(a,b)=>b?Math.min(1,a/b):0;
 function vPlan(){
   const d=Math.max(0,Math.ceil((new Date('2027-04-27T18:30:00+08:00')-Date.now())/864e5));
@@ -266,10 +277,10 @@ function vPlan(){
   if(!standalone&&LS.get('okinawa-inst')!=='x')h+='<div class="card inst2"><img src="icons/icon-192.png" alt=""><div style="flex:1"><b>加到主畫面</b><p>'+(deferred?'安裝後就像一般 App，全螢幕開啟':isIOS?'點 Safari 下方的分享鍵，選「加入主畫面」':'點瀏覽器選單，選「加到主畫面」')+'</p></div>'+(deferred?'<button type="button" class="go2" data-act="install">安裝</button>':'')+'<button type="button" class="x" data-act="noinst" aria-label="關閉">×</button></div>';
   h+='<div class="card sum"><div class="ring"><svg viewBox="0 0 132 132"><circle cx="66" cy="66" r="56" fill="none" stroke="var(--cell2)" stroke-width="12"/><circle class="pr" cx="66" cy="66" r="56" fill="none" stroke="var(--g)" stroke-width="12" stroke-linecap="round" stroke-dasharray="'+C+'" stroke-dashoffset="'+C*(1-p)+'"/></svg><div><b>'+d+'</b><span>天後出發</span></div></div><div class="mac"><p style="font-size:13px;color:var(--sec)">準備進度 '+Math.round(p*100)+'%</p>'+mac.map(m=>'<div><p>'+m[0]+'<span>'+m[1]+' / '+m[2]+'</span></p><div class="bar"><i style="width:'+frac(m[1],m[2])*100+'%;background:var('+m[3]+')"></i></div></div>').join('')+'</div></div>';
   h+='<div class="week" role="toolbar" aria-label="選擇天數">'+DAYS.map((x,i)=>'<button class="day" aria-pressed="'+(day===i+1)+'" data-d="'+(i+1)+'"><small>週'+x[1]+'</small><b>'+x[2]+'</b><small>'+x[0]+'</small></button>').join('')+'</div>';
-  const L=S.items.filter(x=>+x.day===day).sort(sortI);
+  const L=dayList(day);
   const dt=esc(S.meta.days[day-1]||'第 '+day+' 天');
   h+='<div class="sh"><h2>'+(can()?'<button type="button" class="dt" data-act="dayt" aria-label="編輯每日標題">'+dt+'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h4L19 9l-4-4L4 16z"/><path d="M13.5 6.5l4 4"/></svg></button>':dt)+'</h2><span>'+(day<5?'4':'5')+'/'+DAYS[day-1][2]+'・'+L.length+' 站</span></div>';
-  h+=L.length?L.map((x,i)=>'<div class="it" data-e="items" data-id="'+esc(x.id)+'"><span class="dot" style="background:var('+PAL[i%PAL.length]+')">'+(i+1)+'</span><div class="m"><b>'+esc(x.title)+'</b>'+(x.time||x.dur?'<div class="meta">'+(x.time?'<span>'+esc(x.time)+'</span>':'')+(x.dur?'<span>'+esc(x.dur)+'</span>':'')+'</div>':'')+(x.note?'<p>'+esc(x.note)+'</p>':'')+(x.place?'<a class="link" target="_blank" rel="noopener" href="https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(x.place)+'">'+pin+esc(x.place)+'</a>':'')+'</div>'+(can()?go:'')+'</div>').join(''):'<div class="card"><p class="empty">這天還沒有安排，按下方＋新增</p></div>';
+  h+=L.length?'<div class="plist">'+L.map((x,i)=>'<div class="it" data-e="items" data-id="'+esc(x.id)+'"><span class="dot" style="background:var('+PAL[i%PAL.length]+')">'+(i+1)+'</span><div class="m"><b>'+esc(x.title)+'</b>'+(x.time||x.dur?'<div class="meta">'+(x.time?'<span>'+esc(x.time)+'</span>':'')+(x.dur?'<span>'+esc(x.dur)+'</span>':'')+'</div>':'')+(x.note?'<p>'+esc(x.note)+'</p>':'')+(x.place?'<a class="link" target="_blank" rel="noopener" href="https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(x.place)+'">'+pin+esc(x.place)+'</a>':'')+'</div>'+(can()&&L.length>1?'<button type="button" class="grip" data-grip aria-label="拖曳調整順序（也可用上下鍵）">'+grip+'</button>':can()?go:'')+'</div>').join('')+'</div>':'<div class="card"><p class="empty">這天還沒有安排，按下方＋新增</p></div>';
   return h;
 }
 const plus='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>';
@@ -321,7 +332,9 @@ function vList(){
   h+=S.polls.length?S.polls.map(p=>{const v=p.votes||{},vals=Object.values(v).filter(x=>x>=0),n=vals.length,mine=me?v[me]:undefined;return '<div class="card poll"><div class="hd"><div><b>'+esc(p.q)+'</b><div style="font-size:13px;color:var(--sec)">'+n+' 人已投'+(n?'：'+Object.keys(v).filter(k=>v[k]>=0).map(k=>esc(mem(k))).join('、'):'')+'</div></div>'+(can()?'<button type="button" class="more" data-e2="polls" data-id="'+esc(p.id)+'">編輯</button>':'')+'</div>'+(p.options||[]).map((o,i)=>{const c=vals.filter(x=>x===i).length;return '<button type="button" class="opt'+(mine===i?' me':'')+'" data-vote="'+esc(p.id)+'" data-i="'+i+'"><i style="width:'+(n?c/n*100:0)+'%"></i><span><span>'+esc(o)+'</span><span>'+c+' 票</span></span></button>'}).join('')+'</div>'}).join(''):'<div class="card"><p class="empty">還沒有投票</p></div>';
   return h;
 }
+let dragging=false,pendR=false;
 function render(){
+  if(dragging){pendR=true;return}
   if(noKey&&tab!=='plan')tab='plan';
   document.querySelectorAll('#nav button[data-t]').forEach(b=>b.setAttribute('aria-current',b.dataset.t===tab?'page':'false'));
   $('#main').innerHTML={plan:vPlan,info:vInfo,money:vMoney,list:vList}[tab]();
@@ -475,7 +488,7 @@ async function save(e){
       await db.doc('trip/meta').set({...S.meta,rate:+fd.get('rate')||0,members});
     }else{
       const o={};F[cur.coll].forEach(([k,,t])=>{o[k]=t==='chips'?fd.getAll(k):(fd.get(k)??'').toString().trim()});
-      if(cur.coll==='items'){o.day=+o.day;o.order=cur.x.order??Date.now()}
+      if(cur.coll==='items'){o.day=+o.day;o.order=cur.x.order??Date.now();const L=dayList(o.day).filter(x=>x.id!==cur.id);if(cur.x.pos!=null&&+cur.x.day===o.day)o.pos=cur.x.pos;else if(L.some(x=>x.pos!=null))o.pos=Math.max(...L.map(x=>x.pos??0))+1}
       if(cur.coll==='exp'){o.amount=+o.amount||0;o.ts=cur.x.ts??Date.now();o.day=o.day?+o.day:''}
       if(cur.coll==='info')o.order=cur.x.order??Date.now();
       if(cur.coll==='todos'){o.done=!!cur.x.done;o.order=cur.x.order??Date.now()}
@@ -503,6 +516,7 @@ document.addEventListener('keydown',e=>{const on=$('#viewer').classList.contains
 $('#nav').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.fab)return open({plan:'items',info:'info',money:'exp',list:'todos'}[tab]);tab=b.dataset.t;location.hash=tab;render();$('#main').scrollTop=0});
 $('#main').addEventListener('click',async e=>{
   const ds=e.target.closest('[data-slide]');if(ds){const sl=$('#slides');slideIdx=+ds.dataset.slide;sl.scrollTo({left:slideIdx*sl.clientWidth,behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'});document.querySelectorAll('.dots button').forEach((b,k)=>b.setAttribute('aria-current',k===slideIdx));return}
+  if(e.target.closest('[data-grip]'))return;
   const dd=e.target.closest('.day');if(dd){day=+dd.dataset.d;return render()}
   const a=e.target.closest('[data-act]');
   if(a){e.preventDefault();const t=a.dataset.act;if(t==='meta')return openMeta();if(t==='poll')return open('polls');if(t==='up')return openUp('');if(t==='who')return openWho();if(t==='dayt')return openDayT();if(t==='key'){const v=($('#f_key')?.value||'').match(/([a-f0-9]{24,64})/);if(!v)return toast('連結不完整，請重新複製');LS.set('okinawa-key',v[1]);return location.replace(location.pathname)}if(t==='share'){try{await navigator.clipboard.writeText(shareUrl());toast('已複製秘密連結')}catch(e){toast(shareUrl())}return}if(t==='noinst'){LS.set('okinawa-inst','x');return render()}if(t==='install'&&deferred){deferred.prompt();deferred=null;return render()}}
@@ -514,6 +528,49 @@ $('#main').addEventListener('click',async e=>{
   const p2=e.target.closest('[data-e2]');if(p2)return open('polls',p2.dataset.id);
   if(e.target.closest('a'))return;
   const c=e.target.closest('[data-e]');if(c)open(c.dataset.e,c.dataset.id);
+});
+// 拖曳排序：滑鼠與手指都用 pointer events，抓右側把手
+async function commitOrder(ids){
+  ids.forEach((id,i)=>{const x=S.items.find(y=>y.id===id);if(x)x.pos=i});
+  render();
+  try{const b=writeBatch(fs);ids.forEach((id,i)=>b.update(fdoc(fs,BASE+'items/'+id),{pos:i}));await b.commit()}catch(err){toast('排序沒有存到，請再試一次。')}
+}
+$('#main').addEventListener('pointerdown',e=>{
+  const g=e.target.closest('[data-grip]');if(!g||!can()||e.button>0)return;
+  e.preventDefault();
+  const card=g.closest('.it'),list=card.parentElement,its=[...list.children],from=its.indexOf(card),main=$('#main');
+  const rs=its.map(x=>x.getBoundingClientRect()),step=rs.length>1?rs[1].top-rs[0].top:rs[0].height+10;
+  const y0=e.clientY,s0=main.scrollTop;let y=y0,to=from,raf=0,moved=false;
+  dragging=true;g.setPointerCapture(e.pointerId);
+  const num=()=>{const order=its.filter(x=>x!==card);order.splice(to,0,card);order.forEach((x,i)=>{const d=x.querySelector('.dot');if(d)d.textContent=i+1})};
+  const frame=()=>{
+    const mr=main.getBoundingClientRect(),edge=72;
+    if(y<mr.top+edge)main.scrollTop-=Math.ceil((mr.top+edge-y)/6);else if(y>mr.bottom-110)main.scrollTop+=Math.ceil((y-(mr.bottom-110))/6);
+    const dy=y-y0+main.scrollTop-s0;
+    if(!moved&&Math.abs(dy)>3){moved=true;list.classList.add('on');card.classList.add('drag');document.body.classList.add('dragging')}
+    if(moved){
+      card.style.transform='translateY('+dy+'px) scale(1.02)';
+      const c=rs[from].top+rs[from].height/2+dy;
+      let n=0;its.forEach((x,i)=>{if(i!==from&&rs[i].top+rs[i].height/2<c)n++});
+      if(n!==to){to=n;num();if(navigator.vibrate)navigator.vibrate(8)}
+      its.forEach((x,i)=>{if(i===from)return;x.style.transform=from<to&&i>from&&i<=to?'translateY('+(-step)+'px)':from>to&&i<from&&i>=to?'translateY('+step+'px)':''});
+    }
+    raf=requestAnimationFrame(frame);
+  };
+  raf=requestAnimationFrame(frame);
+  const mv=ev=>{y=ev.clientY};
+  const up=()=>{
+    cancelAnimationFrame(raf);g.removeEventListener('pointermove',mv);g.removeEventListener('pointerup',up);g.removeEventListener('pointercancel',up);
+    document.body.classList.remove('dragging');dragging=false;
+    if(moved&&to!==from){const ids=its.map(x=>x.dataset.id);ids.splice(to,0,ids.splice(from,1)[0]);commitOrder(ids)}
+    else{its.forEach(x=>x.style.transform='');card.classList.remove('drag');list.classList.remove('on');if(pendR){pendR=false;render()}}
+  };
+  g.addEventListener('pointermove',mv);g.addEventListener('pointerup',up);g.addEventListener('pointercancel',up);
+});
+$('#main').addEventListener('keydown',e=>{
+  const g=e.target.closest('[data-grip]');if(!g||!['ArrowUp','ArrowDown'].includes(e.key))return;
+  e.preventDefault();const id=g.closest('.it').dataset.id,ids=dayList(day).map(x=>x.id),i=ids.indexOf(id),j=i+(e.key==='ArrowUp'?-1:1);
+  if(j<0||j>=ids.length)return;ids.splice(j,0,ids.splice(i,1)[0]);commitOrder(ids).then(()=>{const b=document.querySelector('.it[data-id="'+CSS.escape(id)+'"] [data-grip]');if(b)b.focus()});
 });
 function wrap(){
   const snapDoc=s=>({id:s.id,exists:s.exists(),data:()=>s.data(),metadata:s.metadata});
