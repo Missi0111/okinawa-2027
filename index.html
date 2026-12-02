@@ -150,7 +150,8 @@ body.dragging,body.dragging *{-webkit-user-select:none;user-select:none;cursor:g
 .hero::after{content:"";position:absolute;right:-60px;top:-60px;width:200px;height:200px;border-radius:50%;background:radial-gradient(circle,#45d08b55,transparent 70%)}
 .hero .row{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;position:relative}
 .hero span{font-size:13px;opacity:.8;font-weight:700}
-.hero b{display:block;font-size:clamp(23px,7vw,32px);font-weight:900;white-space:nowrap;font-variant-numeric:tabular-nums;letter-spacing:-.01em}
+.hero b{display:block;font-size:clamp(23px,7vw,32px);font-weight:900;white-space:nowrap;overflow:hidden;font-variant-numeric:tabular-nums;letter-spacing:-.01em}
+.hero .row>div{min-width:0}
 .hero p{margin:12px 0 0;font-size:13px;opacity:.85;position:relative}
 .hero a{color:#fff;font-weight:800}
 .slides{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;position:relative;z-index:1}
@@ -550,12 +551,18 @@ function vList(){
   return h;
 }
 let dragging=false,pendR=false;
+// 金額太長時，同一列的數字一起縮小到放得下（最小 14px），兩欄字級保持一致
+function fitNums(){
+  document.querySelectorAll('.hero .row').forEach(r=>{const L=[...r.querySelectorAll('b')];if(!L.length)return;L.forEach(b=>b.style.fontSize='');let f=Math.floor(Math.min(...L.map(b=>parseFloat(getComputedStyle(b).fontSize))));const over=()=>L.some(b=>b.scrollWidth>b.clientWidth+1);while(over()&&f>14){f-=1;L.forEach(b=>b.style.fontSize=f+'px')}});
+}
+let fitT=0;addEventListener('resize',()=>{clearTimeout(fitT);fitT=setTimeout(fitNums,100)});document.fonts?.ready?.then(()=>fitNums());
 function render(){
   if(dragging){pendR=true;return}
   if(noKey&&tab!=='plan')tab='plan';
   document.querySelectorAll('#nav button[data-t]').forEach(b=>b.setAttribute('aria-current',b.dataset.t===tab?'page':'false'));
   $('#main').innerHTML={plan:vPlan,info:vInfo,money:vMoney,list:vList}[tab]();
   if(wantScroll&&tab==='plan'&&day===tripDay()){const el=$('#main .it.cu')||$('#main .it.nx');if(el){wantScroll=false;setTimeout(()=>($('#main .it.cu')||$('#main .it.nx'))?.scrollIntoView({block:'center'}),120)}}
+  fitNums();
   const sl=$('#slides');
   if(sl){sl.scrollLeft=slideIdx*sl.clientWidth;let raf=0;sl.addEventListener('scroll',()=>{cancelAnimationFrame(raf);raf=requestAnimationFrame(()=>{const i=Math.round(sl.scrollLeft/Math.max(1,sl.clientWidth));if(i!==slideIdx){slideIdx=i;document.querySelectorAll('.dots button').forEach((b,k)=>b.setAttribute('aria-current',k===i))}})},{passive:true})}
 }
@@ -933,7 +940,7 @@ function wrap(){
   return{doc:D,collection:c=>({doc:id=>{const r=id?fdoc(fs,BASE+c,id):fdoc(fcol(fs,BASE+c));return D(r.path)},onSnapshot:(f,e)=>fsnap(fcol(fs,BASE+c),q=>f({docs:q.docs.map(snapDoc)}),e)})};
 }
 $('#main').addEventListener('toggle',e=>{const d=e.target;if(d.dataset?.nid){d.open?openN.add(d.dataset.nid):openN.delete(d.dataset.nid)}},true);
-$('#main').addEventListener('input',e=>{if(e.target.id!=='conv')return;convVal=e.target.value.replace(/[^0-9.]/g,'');const o=$('#convOut');if(o)o.textContent=money((parseFloat(convVal)||0)*(+S.meta.rate||0))});
+$('#main').addEventListener('input',e=>{if(e.target.id!=='conv')return;convVal=e.target.value.replace(/[^0-9.]/g,'');const o=$('#convOut');if(o){o.textContent=money((parseFloat(convVal)||0)*(+S.meta.rate||0));fitNums()}});
 async function boot(){
   if(noKey){render();return}
   if(!firebaseConfig?.apiKey||!firebaseConfig?.projectId){noCfg=true;render();return}
