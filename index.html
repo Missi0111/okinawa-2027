@@ -59,6 +59,17 @@ h1{margin:0;font-size:30px;font-weight:900;line-height:1.1;letter-spacing:-.01em
 .sh h2{margin:0;font-size:20px;font-weight:900}
 .sh span,.sh button{font-size:14px;color:var(--sec);font-weight:700}
 .sh button{border:0;background:none;color:var(--g);cursor:pointer;padding:0}
+.risk{background:var(--peach);margin-bottom:14px;padding:16px 18px}
+.bk{padding:16px 18px}
+.risk b{display:block;color:var(--coral);font-size:16px;font-weight:800;margin-bottom:4px}
+.risk p{margin:6px 0 0;font-size:14px;color:var(--ink);line-height:1.6}
+.bk p{margin:0;font-size:14px;line-height:1.6}
+.bk .go2,#bkst .go2{border:0;border-radius:999px;background:var(--gd);color:#fff;font:inherit;font-size:15px;font-weight:800;min-height:44px;padding:0 18px;cursor:pointer}
+#bkst .go2{display:block}
+.bkb{display:flex;gap:10px;margin-top:14px;flex-wrap:wrap}
+.go3{display:inline-grid;place-items:center;border:0;border-radius:999px;background:var(--cell2);color:var(--ink);font:inherit;font-size:15px;font-weight:800;min-height:44px;padding:0 18px;cursor:pointer}
+#bkst:empty{display:none}
+#bkst{margin:12px 0 0;font-size:14px}
 .offl{display:flex;align-items:center;gap:6px;margin:-4px 4px 12px;font-size:13px;font-weight:700;color:var(--sec)}
 .offl svg{width:14px;height:14px;color:var(--g);flex:none}
 .sh .shr{display:flex;align-items:baseline;gap:14px}
@@ -352,6 +363,9 @@ const shareUrl=()=>location.origin+location.pathname+'#k='+KEY;
 let noKey=!KEY;
 const standalone=matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;
 const isIOS=/iphone|ipad|ipod/i.test(navigator.userAgent);
+// 請手機不要自動清掉這個 App 存在手機裡的資料（加到主畫面時比較容易被同意）
+const keep=()=>{try{navigator.storage?.persist?.().catch(()=>{})}catch(e){}};
+if(standalone)keep();
 const $=s=>document.querySelector(s);
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const url=u=>/^https:\/\//.test(u||'')?esc(u):'';
@@ -439,7 +453,8 @@ function vInfo(){
   if(!S.info.length)h+='<div class="card"><p class="empty">還沒有資料，按下方＋新增</p></div>';
   if(noKey)return h;
   h+='<div class="sh"><h2>我的單據</h2><button type="button" data-act="myup">＋ 上傳</button></div>';
-  if(!MY.length)h+='<div class="card inst2 mye" style="background:var(--butter)"><div style="flex:1"><p class="priv">'+lock+'只有你看得到</p><p>機票、Visit Japan Web 入境 QR Code 這類每個人不同的資料放這裡。只存在你這支手機，不會上傳，沒網路也打得開。</p></div></div>';
+  if(!standalone)h+='<div class="card risk" role="note"><b>請先加到主畫面再上傳</b><p>你現在是用瀏覽器開啟。這裡的單據存在瀏覽器裡，連續 7 天沒打開可能會被手機自動清掉；而且之後加到主畫面，主畫面的 App 也看不到這些單據。</p><p>'+(isIOS?'做法：點 Safari 下方的分享鍵，選「加入主畫面」，之後都從主畫面的圖示打開。':'做法：點瀏覽器選單，選「加到主畫面」或「安裝」，之後都從主畫面的圖示打開。')+'</p></div>';
+  if(!MY.length)h+='<div class="card inst2 mye" style="background:var(--butter)"><div style="flex:1"><p class="priv">'+lock+'只有你看得到</p><p>機票、Visit Japan Web 入境 QR Code 這類每個人不同的資料放這裡。只存在你這支手機，不會上傳，沒網路也打得開。</p>'+(standalone?'<p>如果之前用 Safari 上傳過，那些不會跟著搬過來，請在這裡重新上傳一次。</p>':'')+'</div></div>';
   else{h+='<div class="card dgs">'+PKO.filter(k=>MY.some(d=>d.kind===k)).map(k=>{const L=MY.filter(d=>d.kind===k).sort(mySort);return '<section class="dg"><div class="dgh"><b>'+PK[k]+'</b><small>'+L.length+' 份</small></div><div class="docs">'+L.map(d=>'<button type="button" class="doc" data-doc="'+esc(d.id)+'" data-g="my" aria-label="'+esc(d.title||PK[d.kind])+'"><i style="'+thumb(d)+'">'+(d.type==='pdf'&&!d.thumb?'PDF':'')+'</i>'+(d.title?'<b>'+esc(d.title)+'</b>':'')+'</button>').join('')+'</div></section>'}).join('')+'</div><p class="note priv">'+lock+'只存在你這支手機，其他旅伴看不到</p>'}
   const D=[...S.docs].sort(dSort),ks=KO.filter(k=>D.some(d=>dKind(d)===k));
   if(dk!=='all'&&!ks.includes(dk))dk='all';
@@ -499,7 +514,7 @@ function md(s){
 }
 function vPack(){
   const P=[...myPack()].sort((a,b)=>(a.order||0)-(b.order||0)),ck=packed(),G=grpList(P);
-  let h='<div class="card inst2" style="background:var(--butter)"><div style="flex:1"><b>已準備 '+P.filter(x=>ck.has(x.id)).length+' / '+P.length+'</b><p class="priv">'+lock+'只有你看得到</p><p>這份清單和勾選都只存在你這支手機，不會同步給其他人，可以自由新增、刪除、排序。換手機或清除瀏覽資料會消失。</p></div>'+(ck.size?'<button type="button" class="go2" data-act="packreset">重設</button>':'')+'</div>';
+  let h='<div class="card inst2" style="background:var(--butter)"><div style="flex:1"><b>已準備 '+P.filter(x=>ck.has(x.id)).length+' / '+P.length+'</b><p class="priv">'+lock+'只有你看得到</p><p>這份清單和勾選都只存在你這支手機，不會同步給其他人，可以自由新增、刪除、排序。換手機或清除瀏覽資料會消失'+(standalone?'':'；用瀏覽器開啟時，連續 7 天沒打開也可能被清掉，建議加到主畫面')+'。</p></div>'+(ck.size?'<button type="button" class="go2" data-act="packreset">重設</button>':'')+'</div>';
   h+='<div class="card note2"><b>托運與隨身規定</b><ul><li>只能托運：大於 100ml 的液體、酒、防狼噴霧、<b>不可摺疊</b>的雨傘</li><li>只能隨身：行動電源、備用電池、打火機（每人限一個）</li><li>隨身液體：每瓶 100ml 以下，全部裝進一個可重複密封的透明袋（約 20×20cm，總量 1 公升內），每人一袋</li></ul></div>';
   for(const g of G){const L=P.filter(x=>(x.group||'其他')===g);h+='<div class="sh"><h2>'+esc(g)+'</h2><span class="shr"><span>'+L.filter(x=>ck.has(x.id)).length+' / '+L.length+'</span><button type="button" data-act="grp" data-g="'+esc(g)+'" aria-label="編輯分類 '+esc(g)+'">編輯</button></span></div><div class="card ls" data-dl="pack">'+L.map(x=>'<div class="r'+(ck.has(x.id)?' done':'')+'" data-e="pack" data-id="'+esc(x.id)+'"><button type="button" class="ck" role="checkbox" aria-label="已準備" aria-checked="'+ck.has(x.id)+'" data-pk="'+esc(x.id)+'">'+tick+'</button><div class="m"><div class="t1">'+esc(x.text)+'</div>'+(x.note?'<div class="t2">'+esc(x.note)+'</div>':'')+'</div>'+dgrip(L.length)+'</div>').join('')+'</div>'}
   return P.length?h:h+'<div class="card"><p class="empty">還沒有行李清單，按下方＋新增</p></div>';
@@ -591,7 +606,44 @@ function openDayT(){
 }
 function openWho(){
   cur={coll:'who'};
-  openSheet(bar('我是誰？')+'<p class="note" style="margin:0 4px 12px">選好之後，投票會算在你名下。只存在這支手機裡，可以隨時更換。</p><div class="who">'+S.meta.members.map(m=>'<button type="button" data-who="'+esc(m.id)+'" aria-pressed="'+(me===m.id)+'"><span class="av" style="background:var('+ci(m.id)+')">'+ini(m.id)+'</span>'+esc(m.name)+'</button>').join('')+'</div>'+(can()?'<div class="addm"><span class="av" aria-hidden="true">'+plus+'</span><input id="f_newm" type="text" placeholder="新增成員，輸入名字" aria-label="新成員名字" autocomplete="off" enterkeyhint="done" maxlength="20"><button type="button" data-act="addm">加入</button></div><p class="note" style="margin:10px 4px 0">新成員會同步給所有人；之後新增的花費會自動算他一份，已記的帳不變。改名或刪除成員：分帳頁的「修改匯率與成員」。</p>':''));
+  openSheet(bar('我是誰？')+'<p class="note" style="margin:0 4px 12px">選好之後，投票會算在你名下。只存在這支手機裡，可以隨時更換。</p><div class="who">'+S.meta.members.map(m=>'<button type="button" data-who="'+esc(m.id)+'" aria-pressed="'+(me===m.id)+'"><span class="av" style="background:var('+ci(m.id)+')">'+ini(m.id)+'</span>'+esc(m.name)+'</button>').join('')+'</div>'+(can()?'<div class="addm"><span class="av" aria-hidden="true">'+plus+'</span><input id="f_newm" type="text" placeholder="新增成員，輸入名字" aria-label="新成員名字" autocomplete="off" enterkeyhint="done" maxlength="20"><button type="button" data-act="addm">加入</button></div><p class="note" style="margin:10px 4px 0">新成員會同步給所有人；之後新增的花費會自動算他一份，已記的帳不變。改名或刪除成員：分帳頁的「修改匯率與成員」。</p>':'')+'<div class="sh" style="margin-top:28px"><h2>資料備份</h2></div><div class="card bk"><p>把行程、訂位、分帳、清單、須知和共用單據（含原檔）存成一個檔案。萬一有人不小心刪掉，可以用備份把刪掉的補回來，現有的資料不會被蓋掉。</p><div class="bkb"><button type="button" class="go2" data-act="bkdl">下載備份</button>'+(can()?'<label class="go3">從備份補回<input id="f_bk" type="file" accept=".json,application/json" hidden></label>':'')+'</div><p id="bkst" class="note" role="status" aria-live="polite"></p></div>');
+}
+const BKC=[['items','items'],['info','info'],['expenses','exp'],['todos','todos'],['polls','polls'],['notes','notes'],['pack','pack']];
+const u8b64=u=>{let s='';for(let i=0;i<u.length;i+=0x8000)s+=String.fromCharCode.apply(null,u.subarray(i,i+0x8000));return btoa(s)};
+async function backupDL(){
+  const st=$('#bkst');if(st)st.textContent='整理中…';
+  try{
+    const out={app:'okinawa-2027',v:1,at:new Date().toISOString(),meta:S.meta,cols:{},docs:[]};
+    for(const [c,k] of BKC){if(c==='pack'){try{const q=await getDocs(fcol(fs,BASE+'pack'));out.cols.pack=q.docs.map(d=>({id:d.id,...d.data()}))}catch(e){out.cols.pack=S.pack||[]}}else out.cols[c]=(S[k]||[]).map(x=>({...x}))}
+    let miss=0;
+    for(const d of S.docs){const o={...d};try{if(!bytes[d.id])await getUrl(d);const b=u8b64(bytes[d.id]),parts=[];for(let i=0;i<b.length;i+=CH)parts.push(b.slice(i,i+CH));o.__parts=parts}catch(e){miss++}out.docs.push(o)}
+    const name='沖繩旅行備份-'+ymd()+'.json',file=new File([JSON.stringify(out)],name,{type:'application/json'});
+    if(navigator.canShare?.({files:[file]})&&isIOS){try{await navigator.share({files:[file],title:name})}catch(e){if(e?.name==='AbortError'){if(st)st.textContent='';return}throw e}}
+    else{const a=document.createElement('a');a.href=URL.createObjectURL(file);a.download=name;document.body.append(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},2000)}
+    if(st)st.textContent='已產生「'+name+'」'+(miss?'（有 '+miss+' 份單據沒網路抓不到原檔，只備份了縮圖資訊）':'')+'。建議存到雲端硬碟或傳到群組記事本。';
+  }catch(e){if(st)st.textContent='備份失敗，請再試一次';}
+}
+let bkData=null;
+async function backupRead(f){
+  const st=$('#bkst');bkData=null;
+  try{
+    const o=JSON.parse(await f.text());if(o?.app!=='okinawa-2027'||!o.cols)throw new Error('bad');
+    let packIds=new Set();try{const q=await getDocs(fcol(fs,BASE+'pack'));packIds=new Set(q.docs.map(d=>d.id))}catch(e){}
+    const add=[];
+    for(const [c,k] of BKC){const have=c==='pack'?packIds:new Set((S[k]||[]).map(x=>x.id));for(const x of o.cols[c]||[])if(x?.id&&!have.has(x.id))add.push([c,x])}
+    const haveD=new Set(S.docs.map(d=>d.id)),addD=(o.docs||[]).filter(d=>d?.id&&!haveD.has(d.id)&&d.__parts?.length);
+    bkData={add,addD};
+    const n=add.length+addD.length,when=(o.at||'').slice(0,10);
+    st.innerHTML=n?'這份備份（'+esc(when)+'）裡有 <b>'+n+'</b> 筆目前沒有的資料'+(addD.length?'，其中 '+addD.length+' 份是單據':'')+'。現有的資料不會被改動。<button type="button" class="go2" data-act="bkapply" style="margin-top:10px">補回 '+n+' 筆</button>':'這份備份（'+esc(when)+'）裡的資料目前都還在，不需要補回。';
+  }catch(e){st.textContent='這不是沖繩旅行 App 的備份檔，請重新選擇。'}
+}
+async function backupApply(){
+  const st=$('#bkst');if(!bkData)return;let ok=0;
+  try{
+    for(const [c,x] of bkData.add){const {id,...d}=x;await setDoc(fdoc(fs,BASE+c+'/'+id),d);ok++}
+    for(const x of bkData.addD){const {id,__parts,...d}=x;const b=writeBatch(fs);__parts.forEach((p,i)=>b.set(fdoc(fs,BASE+'docs/'+id+'/parts/'+i),{d:p}));b.set(fdoc(fs,BASE+'docs/'+id),{...d,parts:__parts.length});await b.commit();ok++}
+    bkData=null;st.textContent='已補回 '+ok+' 筆資料。';toast('已補回 '+ok+' 筆資料');
+  }catch(e){st.textContent='補回到第 '+(ok+1)+' 筆時失敗'+(e?.code==='resource-exhausted'?'：今天的免費額度用完了，晚點再試':'，請再試一次（已補回的不會重複）')}
 }
 async function addMember(){
   const inp=$('#f_newm'),name=(inp?.value||'').trim();
@@ -612,6 +664,7 @@ function openMyUp(){
   openSheet(bar('上傳我的單據')+'<div class="card"><div class="f"><label id="l_mk">類別</label><div class="chips" role="radiogroup" aria-labelledby="l_mk">'+PKO.map((k,i)=>'<label><input type="radio" name="mk" value="'+k+'"'+(i===0?' checked':'')+'>'+PK[k]+'</label>').join('')+'</div></div><div class="f"><label for="f_mt">說明（可空白）</label><input id="f_mt" type="text" placeholder="例 去程電子機票" autocomplete="off"></div></div><p class="note priv">'+lock+'只存在你這支手機，不會上傳，其他旅伴看不到。</p><label class="save" for="f_myfile">選擇檔案</label><input id="f_myfile" type="file" accept="image/*,application/pdf" multiple hidden><div id="upst" role="status"></div>');
 }
 async function uploadMy(files){
+  keep();
   const st=$('#upst'),kind=$('#pane input[name=mk]:checked')?.value||'other',title=($('#f_mt')?.value||'').trim(),n=files.length;let ok=0;
   for(const [i,f] of [...files].entries()){
     st.textContent='儲存中 '+(i+1)+' / '+n+'…';
@@ -648,7 +701,7 @@ async function upload(files){
   }
   if(ok){close();toast(slow?'網路較慢，單據會在背景繼續上傳':'已上傳 '+ok+' 份單據')}else st.textContent='';
 }
-$('#pane').addEventListener('change',e=>{if(e.target.id==='f_file'&&e.target.files.length)upload(e.target.files);if(e.target.id==='f_myfile'&&e.target.files.length)uploadMy(e.target.files)});
+$('#pane').addEventListener('change',e=>{if(e.target.id==='f_bk'&&e.target.files.length){backupRead(e.target.files[0]);e.target.value=''}if(e.target.id==='f_file'&&e.target.files.length)upload(e.target.files);if(e.target.id==='f_myfile'&&e.target.files.length)uploadMy(e.target.files)});
 const blobs={},bytes={};
 async function pdfPages(d,u8,vb){
   pdfjs=pdfjs||await import(PJ+'pdf.min.mjs');
@@ -779,6 +832,8 @@ $('#sheet').addEventListener('click',async e=>{
   const a=e.target.closest('[data-act]');
   if(e.target.id==='sheet'||a?.dataset.act==='close')return close();
   if(a?.dataset.act==='addm')return addMember();
+  if(a?.dataset.act==='bkdl')return backupDL();
+  if(a?.dataset.act==='bkapply'){a.disabled=true;return backupApply()}
   if(a?.dataset.act==='addopt')return addOpt();
   if(a?.dataset.act==='delopt'){const r=a.closest('.orow'),nx=r.nextElementSibling||r.previousElementSibling;r.remove();renum();nx?.querySelector('input')?.focus();return}
   if(a?.dataset.act==='up'){const id=cur?.coll==='info'?cur.id:'';return openUp(id)}
