@@ -355,11 +355,15 @@ let autoDay=tripDay(),quota=false,wantScroll=!!autoDay;
 let slideIdx=0,convVal='',tab='plan',day=autoDay||1,db=null,fs=null,canW=true,ready=false,slow=false,instBtn=null,empty=false,noCfg=false,deferred=null;
 const LS={get:k=>{try{return localStorage.getItem(k)}catch(e){return null}},set:(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}}};
 let me=LS.get('okinawa-me');
-const hk=(location.hash.match(/k=([a-f0-9]{24,64})/)||[])[1];
-if(hk){LS.set('okinawa-key',hk);history.replaceState(null,'',location.pathname)}
+// 秘密碼一直留在網址（?k=）：加到主畫面、換瀏覽器開、從 LINE 轉開都會帶著，不用再貼
+const KRE=/k=([a-f0-9]{24,64})/;
+const hk=(location.hash.match(KRE)||location.search.match(KRE)||[])[1];
+if(hk)LS.set('okinawa-key',hk);
 const KEY=hk||LS.get('okinawa-key');
+const kUrl=k=>location.pathname+'?k='+k;
+if(KEY)try{history.replaceState(null,'',kUrl(KEY)+(KRE.test(location.hash)?'':location.hash))}catch(e){}
 const BASE='trips/'+KEY+'/';
-const shareUrl=()=>location.origin+location.pathname+'#k='+KEY;
+const shareUrl=()=>location.origin+kUrl(KEY);
 let noKey=!KEY;
 const standalone=matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;
 const isIOS=/iphone|ipad|ipod/i.test(navigator.userAgent);
@@ -854,7 +858,7 @@ $('#main').addEventListener('click',async e=>{
   if(e.target.closest('[data-grip]'))return;
   const dd=e.target.closest('.day');if(dd){day=+dd.dataset.d;return render()}
   const a=e.target.closest('[data-act]');
-  if(a){e.preventDefault();const t=a.dataset.act;if(t==='meta')return openMeta();if(t==='poll')return open('polls');if(t==='up')return openUp('');if(t==='myup')return openMyUp();if(t==='who')return openWho();if(t==='dayt')return openDayT();if(t==='grp')return openGrp(a.dataset.g);if(t==='packreset'){LS.set('okinawa-pack','[]');return render()}if(t==='key'){const v=($('#f_key')?.value||'').match(/([a-f0-9]{24,64})/);if(!v)return toast('連結不完整，請重新複製');LS.set('okinawa-key',v[1]);return location.replace(location.pathname)}if(t==='share'){try{await navigator.clipboard.writeText(shareUrl());toast('已複製秘密連結')}catch(e){toast(shareUrl())}return}if(t==='noinst'){LS.set('okinawa-inst','x');return render()}if(t==='install'&&deferred){deferred.prompt();deferred=null;return render()}}
+  if(a){e.preventDefault();const t=a.dataset.act;if(t==='meta')return openMeta();if(t==='poll')return open('polls');if(t==='up')return openUp('');if(t==='myup')return openMyUp();if(t==='who')return openWho();if(t==='dayt')return openDayT();if(t==='grp')return openGrp(a.dataset.g);if(t==='packreset'){LS.set('okinawa-pack','[]');return render()}if(t==='key'){const v=($('#f_key')?.value||'').match(/([a-f0-9]{24,64})/);if(!v)return toast('連結不完整，請重新複製');LS.set('okinawa-key',v[1]);return location.replace(kUrl(v[1]))}if(t==='share'){try{await navigator.clipboard.writeText(shareUrl());toast('已複製秘密連結')}catch(e){toast(shareUrl())}return}if(t==='noinst'){LS.set('okinawa-inst','x');return render()}if(t==='install'&&deferred){deferred.prompt();deferred=null;return render()}}
   const dc=e.target.closest('[data-doc]');if(dc)return openDoc(dc.dataset.doc,dc.dataset.g);
   const dkb=e.target.closest('[data-dk]');if(dkb){dk=dkb.dataset.dk;LS.set('okinawa-dk',dk);render();return}
   const sg=e.target.closest('[data-seg]');if(sg){seg=sg.dataset.seg;LS.set('okinawa-seg',seg);render();return}
@@ -953,7 +957,7 @@ addEventListener('beforeinstallprompt',e=>{e.preventDefault();deferred=e;render(
 if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});
 const TABS=['plan','info','money','list'];
 tab=TABS.includes(location.hash.slice(1))?location.hash.slice(1):'plan';
-window.addEventListener('hashchange',()=>{const k=(location.hash.match(/k=([a-f0-9]{24,64})/)||[])[1];if(k){LS.set('okinawa-key',k);return location.replace(location.pathname)}const h=location.hash.slice(1);if(TABS.includes(h)){tab=h;render()}});
+window.addEventListener('hashchange',()=>{const k=(location.hash.match(/k=([a-f0-9]{24,64})/)||[])[1];if(k){LS.set('okinawa-key',k);return location.replace(kUrl(k))}const h=location.hash.slice(1);if(TABS.includes(h)){tab=h;render()}});
 // 旅行期間：每分鐘更新「下一站」；跨日或從背景回來時自動切到今天
 const tick2=()=>{const t=tripDay();if(t!==autoDay){autoDay=t;if(t){day=t;wantScroll=true}}if(t&&tab==='plan'&&!dragging&&!document.hidden&&!$('#sheet')?.classList.contains('on'))render()};
 setInterval(tick2,60000);document.addEventListener('visibilitychange',()=>{if(!document.hidden){tick2();prefetch()}});

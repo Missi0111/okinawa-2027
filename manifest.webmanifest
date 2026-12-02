@@ -3,7 +3,6 @@
   "short_name": "沖繩旅行",
   "description": "國中同學沖繩六天五夜：行程、訂位、分帳、清單投票",
   "lang": "zh-Hant-TW",
-  "start_url": "./",
   "scope": "./",
   "display": "standalone",
   "orientation": "portrait",
