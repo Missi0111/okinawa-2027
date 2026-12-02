@@ -1,5 +1,5 @@
 // 離線快取：App 外殼先存在手機裡，沒網路也打得開；資料由 Firebase 自己做離線暫存
-const CACHE = 'okinawa-v23';
+const CACHE = 'okinawa-v24';
 const SHELL = ['./', './index.html', './manifest.webmanifest', './firebase-config.js', './icons/icon-192.png', './icons/icon-512.png', './icons/apple-touch-icon.png'];
 self.addEventListener('install', e => { e.waitUntil(caches.open(CACHE).then(c => c.addAll(SHELL))); self.skipWaiting(); });
 self.addEventListener('activate', e => {
