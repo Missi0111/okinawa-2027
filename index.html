@@ -7,6 +7,7 @@
 <meta name="robots" content="noindex, nofollow">
 <meta name="theme-color" content="#f5f1ea" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#0f1511" media="(prefers-color-scheme: dark)">
+<script>/* 外觀：在畫面畫出來之前就套用，避免閃一下 */try{var t=localStorage.getItem('okinawa-theme');if(t==='light'||t==='dark'){document.documentElement.dataset.theme=t;document.querySelectorAll('meta[name=theme-color]').forEach(function(m){m.content=t==='light'?'#f5f1ea':'#0f1511'})}}catch(e){}</script>
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
@@ -302,7 +303,8 @@ label.save{display:grid;place-items:center}
 .vfoot button:disabled{opacity:.3}
 .seg{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px;background:light-dark(var(--cell2),#161d18);border-radius:999px;padding:4px;margin:0 0 16px}
 .seg button{border:0;background:none;border-radius:999px;min-height:40px;font-size:14px;font-weight:800;color:var(--sec);cursor:pointer;white-space:nowrap}
-.seg button[aria-selected=true]{background:light-dark(var(--cell),#2c3830);color:var(--ink);box-shadow:var(--sh)}
+.seg button[aria-selected=true],.seg button[aria-checked=true]{background:light-dark(var(--cell),#2c3830);color:var(--ink);box-shadow:var(--sh)}
+.seg.s3{grid-template-columns:repeat(3,minmax(0,1fr));margin:0}
 .note2{padding:16px 18px;font-size:14px;line-height:1.6}
 .note2 b{font-weight:800}.note2>b{display:block;margin-bottom:4px;font-size:15px}
 .note2 ul{margin:0;padding-left:18px;color:var(--ink)}.note2 li+li{margin-top:4px}
@@ -617,8 +619,11 @@ function openDayT(){
 }
 function openWho(){
   cur={coll:'who'};
-  openSheet(bar('我是誰？')+'<p class="note" style="margin:0 4px 12px">選好之後，投票會算在你名下。只存在這支手機裡，可以隨時更換。</p><div class="who">'+S.meta.members.map(m=>'<button type="button" data-who="'+esc(m.id)+'" aria-pressed="'+(me===m.id)+'"><span class="av" style="background:var('+ci(m.id)+')">'+ini(m.id)+'</span>'+esc(m.name)+'</button>').join('')+'</div>'+(can()?'<div class="addm"><span class="av" aria-hidden="true">'+plus+'</span><input id="f_newm" type="text" placeholder="新增成員，輸入名字" aria-label="新成員名字" autocomplete="off" enterkeyhint="done" maxlength="20"><button type="button" data-act="addm">加入</button></div><p class="note" style="margin:10px 4px 0">新成員會同步給所有人；之後新增的花費會自動算他一份，已記的帳不變。改名或刪除成員：分帳頁的「修改匯率與成員」。</p>':'')+'<div class="sh" style="margin-top:28px"><h2>資料備份</h2></div><div class="card bk"><p>把行程、訂位、分帳、清單、須知和共用單據（含原檔）存成一個檔案。萬一有人不小心刪掉，可以用備份把刪掉的補回來，現有的資料不會被蓋掉。</p><div class="bkb"><button type="button" class="go2" data-act="bkdl">下載備份</button>'+(can()?'<label class="go3">從備份補回<input id="f_bk" type="file" accept=".json,application/json" hidden></label>':'')+'</div><p id="bkst" class="note" role="status" aria-live="polite"></p></div>');
+  openSheet(bar('我是誰？')+'<p class="note" style="margin:0 4px 12px">選好之後，投票會算在你名下。只存在這支手機裡，可以隨時更換。</p><div class="who">'+S.meta.members.map(m=>'<button type="button" data-who="'+esc(m.id)+'" aria-pressed="'+(me===m.id)+'"><span class="av" style="background:var('+ci(m.id)+')">'+ini(m.id)+'</span>'+esc(m.name)+'</button>').join('')+'</div>'+(can()?'<div class="addm"><span class="av" aria-hidden="true">'+plus+'</span><input id="f_newm" type="text" placeholder="新增成員，輸入名字" aria-label="新成員名字" autocomplete="off" enterkeyhint="done" maxlength="20"><button type="button" data-act="addm">加入</button></div><p class="note" style="margin:10px 4px 0">新成員會同步給所有人；之後新增的花費會自動算他一份，已記的帳不變。改名或刪除成員：分帳頁的「修改匯率與成員」。</p>':'')+'<div class="sh" style="margin-top:28px"><h2>外觀</h2></div><div class="seg s3" role="radiogroup" aria-label="外觀">'+[['','跟隨系統'],['light','亮色'],['dark','暗色']].map(([k,l])=>'<button type="button" role="radio" aria-checked="'+(thm()===k)+'" data-act="theme" data-v="'+k+'">'+l+'</button>').join('')+'</div><p class="note" style="margin:10px 4px 0">只改這支手機，不會影響其他旅伴。</p><div class="sh" style="margin-top:28px"><h2>資料備份</h2></div><div class="card bk"><p>把行程、訂位、分帳、清單、須知和共用單據（含原檔）存成一個檔案。萬一有人不小心刪掉，可以用備份把刪掉的補回來，現有的資料不會被蓋掉。</p><div class="bkb"><button type="button" class="go2" data-act="bkdl">下載備份</button>'+(can()?'<label class="go3">從備份補回<input id="f_bk" type="file" accept=".json,application/json" hidden></label>':'')+'</div><p id="bkst" class="note" role="status" aria-live="polite"></p></div>');
 }
+// 外觀：空字串＝跟隨系統；選擇只存在這支手機
+const thm=()=>{try{return localStorage.getItem('okinawa-theme')||''}catch(e){return ''}};
+function setTheme(v){try{v?localStorage.setItem('okinawa-theme',v):localStorage.removeItem('okinawa-theme')}catch(e){}const r=document.documentElement;if(v)r.dataset.theme=v;else delete r.dataset.theme;const M=document.querySelectorAll('meta[name=theme-color]');if(M[0])M[0].content=v==='dark'?'#0f1511':'#f5f1ea';if(M[1])M[1].content=v==='light'?'#f5f1ea':'#0f1511'}
 const BKC=[['items','items'],['info','info'],['expenses','exp'],['todos','todos'],['polls','polls'],['notes','notes'],['pack','pack']];
 const u8b64=u=>{let s='';for(let i=0;i<u.length;i+=0x8000)s+=String.fromCharCode.apply(null,u.subarray(i,i+0x8000));return btoa(s)};
 async function backupDL(){
@@ -661,7 +666,7 @@ async function addMember(){
   if(!name)return inp?.focus();
   if(S.meta.members.some(m=>m.name===name))return toast('已經有「'+name+'」了');
   const members=[...S.meta.members,{id:'m'+Date.now().toString(36),name}];
-  try{await db.doc('trip/meta').update({members});S.meta.members=members;openWho();toast('已加入 '+name+'，點名字就能選成自己')}
+  try{db.doc('trip/meta').update({members}).catch(saveErr);S.meta.members=members;openWho();toast('已加入 '+name+'，點名字就能選成自己')}
   catch(err){toast(err?.code==='permission-denied'?'沒有寫入權限：請檢查 Firestore 規則。':err?.code==='resource-exhausted'?'今天的免費額度用完了，稍後會自動恢復':'新增失敗，請再試一次。')}
 }
 function openUp(infoId){
@@ -807,14 +812,14 @@ async function save(e){
   if(cur.coll==='up'||cur.coll==='myup')return;
   if(cur.coll==='grp'){const nm=String(new FormData($('#pane')).get('gname')||'').trim(),g=cur.g;if(!nm)return toast('請先填寫分類名稱');if(nm!==g){const G=grpList(),L=myPack();L.forEach(x=>{if((x.group||'其他')===g)x.group=nm});setMyPack(L);setGrp(G.includes(nm)?G.filter(x=>x!==g):G.map(x=>x===g?nm:x))}close();render();return}
   if(cur.coll==='pack'){const fd=new FormData($('#pane')),o={group:(fd.get('group')==='__new'?String(fd.get('gnew')||''):String(fd.get('group')||'')).trim()||'其他',text:String(fd.get('text')||'').trim(),note:String(fd.get('note')||'').trim()};if(!o.text)return toast('請先填寫名稱');const L=myPack();if(cur.id){const x=L.find(y=>y.id===cur.id);if(x)Object.assign(x,o)}else L.push({id:'p'+Date.now().toString(36),order:Date.now(),...o});setMyPack(L);close();render();return}
-  const fd=new FormData($('#pane'));
+  const fd=new FormData($('#pane'));let w=null;
   try{
     if(cur.coll==='dayt'){
-      await db.doc('trip/meta').update({days:DAYS.map((_,i)=>String(fd.get('d'+i)||'').trim())});
+      w=db.doc('trip/meta').update({days:DAYS.map((_,i)=>String(fd.get('d'+i)||'').trim())});
     }else if(cur.coll==='meta'){
       const names=String(fd.get('mem')).split('\n').map(s=>s.trim()).filter(Boolean),old=S.meta.members;
       const members=names.map((n,i)=>({id:old[i]?.id||'m'+Date.now().toString(36)+i,name:n}));
-      await db.doc('trip/meta').set({...S.meta,rate:+fd.get('rate')||0,members});
+      w=db.doc('trip/meta').set({...S.meta,rate:+fd.get('rate')||0,members});
     }else{
       const o={};F[cur.coll].forEach(([k,,t])=>{o[k]=t==='chips'?fd.getAll(k):t==='assign'?(fd.get('wm')==='p'?fd.getAll(k):String(fd.get('wm'))):(fd.get(k)??'').toString().trim()});
       if(cur.coll==='items'){o.day=+o.day;o.order=cur.x.order??Date.now();const L=dayList(o.day).filter(x=>x.id!==cur.id);if(cur.x.pos!=null&&+cur.x.day===o.day)o.pos=cur.x.pos;else if(L.some(x=>x.pos!=null))o.pos=Math.max(...L.map(x=>x.pos??0))+1}
@@ -832,11 +837,14 @@ async function save(e){
       if(cur.coll==='pack'&&!o.group)o.group='其他';
       if(!(o.title||o.text||o.q))return toast('請先填寫名稱');
       const ref=db.collection(COL(cur.coll));
-      await (cur.id?ref.doc(cur.id):ref.doc()).set(o);
+      w=(cur.id?ref.doc(cur.id):ref.doc()).set(o);
     }
+    // 不等伺服器回覆就關閉：資料會先顯示在畫面上，網路慢或離線時在背景同步
     close();
-  }catch(err){toast(err?.code==='permission-denied'?'沒有寫入權限：請檢查 Firestore 規則。':err?.code==='resource-exhausted'?'今天的免費額度用完了，稍後會自動恢復':'儲存失敗，請再試一次。')}
+    w?.catch(saveErr);
+  }catch(err){saveErr(err)}
 }
+function saveErr(err){toast(err?.code==='permission-denied'?'沒有寫入權限：請檢查 Firestore 規則。':err?.code==='resource-exhausted'?'今天的免費額度用完了，稍後會自動恢復':'儲存失敗，請再試一次。')}
 $('#pane').addEventListener('submit',save);
 $('#pane').addEventListener('keydown',e=>{const r=e.target.closest('.orow');if(!r||e.key!=='Enter'||e.isComposing||e.keyCode===229)return;e.preventDefault();const n=r.nextElementSibling;if(n&&!n.querySelector('input').value)n.querySelector('input').focus();else addOpt(r)});
 $('#sheet').addEventListener('click',async e=>{
@@ -844,6 +852,7 @@ $('#sheet').addEventListener('click',async e=>{
   if(e.target.id==='sheet'||a?.dataset.act==='close')return close();
   if(a?.dataset.act==='addm')return addMember();
   if(a?.dataset.act==='bkdl')return backupDL();
+  if(a?.dataset.act==='theme'){setTheme(a.dataset.v);a.parentElement.querySelectorAll('button').forEach(b=>b.setAttribute('aria-checked',b===a));return}
   if(a?.dataset.act==='bkapply'){a.disabled=true;return backupApply()}
   if(a?.dataset.act==='addopt')return addOpt();
   if(a?.dataset.act==='delopt'){const r=a.closest('.orow'),nx=r.nextElementSibling||r.previousElementSibling;r.remove();renum();nx?.querySelector('input')?.focus();return}
@@ -854,7 +863,7 @@ $('#sheet').addEventListener('click',async e=>{
   if(a?.dataset.act==='gdel'&&cur?.coll==='grp'){if(!a.dataset.sure){a.dataset.sure=1;a.textContent='再按一次，連同物品一起刪除';return}const L=myPack(),ids=new Set(L.filter(x=>(x.group||'其他')===cur.g).map(x=>x.id)),c=packed();ids.forEach(i=>c.delete(i));LS.set('okinawa-pack',JSON.stringify([...c]));setMyPack(L.filter(x=>!ids.has(x.id)));setGrp(grpList().filter(x=>x!==cur.g));close();render();return}
   if(a?.dataset.act==='del'&&cur?.id){
     if(a.dataset.sure&&cur.coll==='pack'){setMyPack(myPack().filter(x=>x.id!==cur.id));close();render()}
-    else if(a.dataset.sure){try{await db.collection(COL(cur.coll)).doc(cur.id).delete();close()}catch(err){toast('刪除失敗，請再試一次。')}}
+    else if(a.dataset.sure){db.collection(COL(cur.coll)).doc(cur.id).delete().catch(()=>toast('刪除失敗，請再試一次。'));close()}
     else{a.dataset.sure=1;a.textContent='再按一次確定刪除'}
   }
 });
