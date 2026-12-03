@@ -487,21 +487,27 @@ function vInfo(){
   h+='<div class="card dgs">'+G.map(g=>'<section class="dg"><div class="dgh"><b>'+esc(g.t)+'</b><small>'+esc(KIND[g.k][0])+'・'+g.L.length+' 份</small></div><div class="docs">'+g.L.map(d=>tile2(d,dk==='all'?'all':'k:'+dk)).join('')+'</div></section>').join('')+'</div>';
   return h;
 }
+// 找出某人的帳最後算在誰身上（最多追 8 層，避免互相指定變成無限循環）
+function hdOf(id,net){const P=S.meta.payBy||{};let x=id,n=0;while(P[x]&&P[x]!==x&&n++<8)x=P[x];return x in net?x:id}
 function vMoney(){
   const M=S.meta.members,net={},paid={};M.forEach(m=>{net[m.id]=0;paid[m.id]=0});
   let tot=0;
   for(const e of S.exp){const v=twd(e),among=(e.among||[]).filter(i=>i in net);if(!among.length||!(v>0))continue;tot+=v;if(e.payer in net){net[e.payer]+=v;paid[e.payer]+=v}among.forEach(i=>net[i]-=v/among.length)}
-  const mx=Math.max(1,...M.map(m=>Math.abs(net[m.id])));
-  const cr=M.filter(m=>net[m.id]>1).map(m=>({id:m.id,v:net[m.id]})).sort((a,b)=>b.v-a.v),de=M.filter(m=>net[m.id]<-1).map(m=>({id:m.id,v:-net[m.id]})).sort((a,b)=>b.v-a.v),tr=[];
+  // 一起付帳：小孩、家人的帳併到付錢的人（家長）身上，只在各家之間轉帳
+  const hd=id=>hdOf(id,net),G={};M.forEach(m=>(G[hd(m.id)]??=[]).push(m.id));
+  const H=Object.keys(G).sort((a,b)=>M.findIndex(m=>m.id===a)-M.findIndex(m=>m.id===b)),hn={},hp={};H.forEach(h=>{hn[h]=G[h].reduce((a,i)=>a+net[i],0);hp[h]=G[h].reduce((a,i)=>a+paid[i],0)});
+  const hl=h=>[h,...G[h].filter(i=>i!==h)].map(mem).join('・');
+  const mx=Math.max(1,...H.map(h=>Math.abs(hn[h])));
+  const cr=H.filter(h=>hn[h]>1).map(h=>({id:h,v:hn[h]})).sort((a,b)=>b.v-a.v),de=H.filter(h=>hn[h]<-1).map(h=>({id:h,v:-hn[h]})).sort((a,b)=>b.v-a.v),tr=[];
   for(let i=0,j=0;i<de.length&&j<cr.length;){const x=Math.min(de[i].v,cr[j].v);tr.push([de[i].id,cr[j].id,x]);de[i].v-=x;cr[j].v-=x;if(de[i].v<1)i++;if(cr[j].v<1)j++}
   
-  const myN=me&&me in net?net[me]:null,myTr=tr.filter(t=>t[0]===me||t[1]===me),open_=tr.reduce((a,t)=>a+t[2],0),rate=+S.meta.rate||0;
-  const s1=myN===null?'<span class="tag">我的收支</span><div><span>還不知道你是誰</span><b style="font-size:22px">先選「我是誰」</b></div><p><a href="#" data-act="who">點這裡選擇</a></p>':'<span class="tag">我的收支・'+esc(mem(me))+'</span><div class="row"><div><span>我先付了</span><b>'+money(paid[me])+'</b></div><div><span>'+(myN>1?'我可收回':myN<-1?'我還要付':'我的帳')+'</span><b>'+(myN>1?'+'+money(myN):myN<-1?money(-myN):'已打平')+'</b></div></div><p>'+(myTr.length?'有 '+myTr.length+' 筆轉帳跟你有關，見下方結算建議':'沒有跟你有關的轉帳')+'</p>';
+  const myH=me&&me in net?hd(me):null,fam=myH&&G[myH].length>1,myN=myH?hn[myH]:null,myTr=tr.filter(t=>t[0]===myH||t[1]===myH),open_=tr.reduce((a,t)=>a+t[2],0),rate=+S.meta.rate||0;
+  const s1=myN===null?'<span class="tag">我的收支</span><div><span>還不知道你是誰</span><b style="font-size:22px">先選「我是誰」</b></div><p><a href="#" data-act="who">點這裡選擇</a></p>':'<span class="tag">'+(fam?'我們家的收支・'+esc(hl(myH)):'我的收支・'+esc(mem(me)))+'</span><div class="row"><div><span>'+(fam?'我們家先付了':'我先付了')+'</span><b>'+money(hp[myH])+'</b></div><div><span>'+(fam?(myN>1?'我們家可收回':myN<-1?'我們家還要付':'我們家的帳'):(myN>1?'我可收回':myN<-1?'我還要付':'我的帳'))+'</span><b>'+(myN>1?'+'+money(myN):myN<-1?money(-myN):'已打平')+'</b></div></div><p>'+(myTr.length?'有 '+myTr.length+' 筆轉帳跟'+(fam?'你們家':'你')+'有關'+(fam&&myH!==me?'，由 '+esc(mem(myH))+' 處理':'，見下方結算建議'):'沒有跟'+(fam?'你們家':'你')+'有關的轉帳')+'</p>';
   const s2='<span class="tag">待結清</span><div class="row"><div><span>待轉帳</span><b>'+tr.length+' 筆</b></div><div><span>未結清金額</span><b>'+money(open_)+'</b></div></div><p>'+(tr.length?'照下方「結算建議」轉完就結清了':'目前大家都打平')+'</p>';
   const s3='<span class="tag">匯率換算</span><div class="row"><div><span>日幣 ¥</span><input id="conv" class="conv" type="text" inputmode="decimal" placeholder="輸入金額" autocomplete="off" aria-label="日幣金額" value="'+esc(convVal)+'"></div><div><span>約台幣</span><b id="convOut">'+money((parseFloat(convVal)||0)*rate)+'</b></div></div><p>1 JPY = '+esc(S.meta.rate)+' TWD'+(can()?'・<a href="#" data-act="meta">修改匯率與成員</a>':'')+'</p>';
   let h=top('誰先付、誰該還','分帳')+'<div class="hero"><div class="slides" id="slides">'+[s1,s2,s3].map(x=>'<div class="slide">'+x+'</div>').join('')+'</div><div class="dots" role="tablist">'+['我的收支','待結清','匯率換算'].map((l,i)=>'<button type="button" aria-label="'+l+'" aria-current="'+(i===slideIdx)+'" data-slide="'+i+'"></button>').join('')+'</div></div>';
-  h+='<div class="sh"><h2>結算建議</h2><span>'+tr.length+' 筆轉帳</span></div><div class="card ls">'+(tr.length?tr.map(t=>'<div class="r"><span class="av" style="background:var('+ci(t[0])+')">'+ini(t[0])+'</span><div class="m"><div class="t1">'+esc(mem(t[0]))+'</div><div class="t2">轉給 '+esc(mem(t[1]))+'</div></div><span class="v">'+money(t[2])+'</span></div>').join(''):'<p class="empty">目前大家都打平</p>')+'</div>';
-  h+='<div class="sh"><h2>每人收支</h2><span>綠色＝別人要還他</span></div><div class="card ls">'+M.map(m=>{const v=net[m.id],w=Math.abs(v)/mx*50;return '<div class="r bal"><span class="t1">'+esc(m.name)+'</span><div class="trk"><i style="left:'+(v<0?50-w:50)+'%;width:'+w+'%;background:'+(v<0?'var(--coral)':'var(--g)')+'"></i></div><span class="v" style="text-align:right;font-size:14px;color:'+(Math.abs(v)<1?'var(--sec)':v<0?'var(--coral)':'var(--g)')+'">'+(Math.abs(v)<1?'0':(v<0?'−':'+')+Math.round(Math.abs(v)).toLocaleString())+'</span></div>'}).join('')+'</div>';
+  h+='<div class="sh"><h2>結算建議</h2><span>'+tr.length+' 筆轉帳</span></div><div class="card ls">'+(tr.length?tr.map(t=>'<div class="r"><span class="av" style="background:var('+ci(t[0])+')">'+ini(t[0])+'</span><div class="m"><div class="t1">'+esc(hl(t[0]))+'</div><div class="t2">'+(G[t[0]].length>1?'由 '+esc(mem(t[0]))+' ':'')+'轉給 '+esc(mem(t[1]))+(G[t[1]].length>1?'（'+esc(hl(t[1]))+'）':'')+'</div></div><span class="v">'+money(t[2])+'</span></div>').join(''):'<p class="empty">目前大家都打平</p>')+'</div>';
+  h+='<div class="sh"><h2>'+(H.length<M.length?'各家收支':'每人收支')+'</h2><span>綠色＝別人要還</span></div><div class="card ls">'+H.map(id=>{const v=hn[id],w=Math.abs(v)/mx*50;return '<div class="r bal"><span class="t1">'+esc(hl(id))+'</span><div class="trk"><i style="left:'+(v<0?50-w:50)+'%;width:'+w+'%;background:'+(v<0?'var(--coral)':'var(--g)')+'"></i></div><span class="v" style="text-align:right;font-size:14px;color:'+(Math.abs(v)<1?'var(--sec)':v<0?'var(--coral)':'var(--g)')+'">'+(Math.abs(v)<1?'0':(v<0?'−':'+')+Math.round(Math.abs(v)).toLocaleString())+'</span></div>'}).join('')+'</div>';
   const E=[...S.exp].sort((a,b)=>(b.ts||0)-(a.ts||0));
   h+='<div class="sh"><h2>花費明細</h2><span>'+E.length+' 筆</span></div><div class="card ls">'+(E.length?E.map(e=>'<div class="r" data-e="exp" data-id="'+esc(e.id)+'"><span class="av" style="background:var('+ci(e.payer)+')">'+ini(e.payer)+'</span><div class="m"><div class="t1">'+esc(e.title)+'</div><div class="t2">'+esc(mem(e.payer))+' 先付・'+(e.among||[]).length+' 人分'+(e.day?'・D'+esc(e.day):'')+'</div></div><span class="v">'+(e.cur==='JPY'?'¥'+(+e.amount).toLocaleString():money(e.amount))+'</span></div>').join(''):'<p class="empty">還沒有花費，誰先付錢就按＋記一筆</p>')+'</div>';
   return h;
@@ -653,7 +659,7 @@ function openGrp(g){
 }
 function openMeta(){
   cur={coll:'meta'};
-  openSheet(bar('匯率與成員')+'<div class="card"><div class="f"><label for="f_rate">1 日圓 = ? 台幣</label><input id="f_rate" name="rate" type="number" step="any" inputmode="decimal" value="'+esc(S.meta.rate)+'"></div><div class="f"><label for="f_mem">成員（一行一位，可直接改名）</label><textarea id="f_mem" name="mem" style="min-height:220px">'+esc(S.meta.members.map(m=>m.name).join('\n'))+'</textarea></div></div><p class="note">改名不影響已記的帳；刪掉某一行，那個人的帳會從分帳中移除。</p><button class="save" type="submit">儲存</button>');
+  openSheet(bar('匯率與成員')+'<div class="card"><div class="f"><label for="f_rate">1 日圓 = ? 台幣</label><input id="f_rate" name="rate" type="number" step="any" inputmode="decimal" value="'+esc(S.meta.rate)+'"></div><div class="f"><label for="f_mem">成員（一行一位，可直接改名）</label><textarea id="f_mem" name="mem" style="min-height:220px">'+esc(S.meta.members.map(m=>m.name).join('\n'))+'</textarea></div></div><p class="note">改名不影響已記的帳；刪掉某一行，那個人的帳會從分帳中移除。</p><div class="sh"><h2>一起付帳</h2></div><div class="card">'+S.meta.members.map(m=>'<div class="f"><label for="pb_'+esc(m.id)+'">'+esc(m.name)+' 的帳算在</label><select id="pb_'+esc(m.id)+'" name="pb_'+esc(m.id)+'">'+[['','自己付'],...S.meta.members.filter(x=>x.id!==m.id).map(x=>[x.id,x.name])].map(([a,b])=>'<option value="'+esc(a)+'"'+((S.meta.payBy||{})[m.id]===a||(!a&&!(S.meta.payBy||{})[m.id])?' selected':'')+'>'+esc(b)+'</option>').join('')+'</select></div>').join('')+'</div><p class="note">例如小孩的帳算在爸媽身上；結算時只會出現各家之間的轉帳，由付錢的人處理。</p><button class="save" type="submit">儲存</button>');
 }
 function openDayT(){
   cur={coll:'dayt'};
@@ -862,7 +868,8 @@ async function save(e){
     }else if(cur.coll==='meta'){
       const names=String(fd.get('mem')).split('\n').map(s=>s.trim()).filter(Boolean),old=S.meta.members;
       const members=names.map((n,i)=>({id:old[i]?.id||'m'+Date.now().toString(36)+i,name:n}));
-      w=db.doc('trip/meta').set({...S.meta,rate:+fd.get('rate')||0,members});
+      const payBy={};members.forEach(m=>{const v=String(fd.get('pb_'+m.id)||'');if(v&&v!==m.id&&members.some(x=>x.id===v))payBy[m.id]=v});
+      w=db.doc('trip/meta').set({...S.meta,rate:+fd.get('rate')||0,members,payBy});
     }else{
       const o={};F[cur.coll].forEach(([k,,t])=>{o[k]=t==='chips'?fd.getAll(k):t==='assign'?(fd.get('wm')==='p'?fd.getAll(k):String(fd.get('wm'))):(fd.get(k)??'').toString().trim()});
       if(cur.coll==='items'){o.day=+o.day;o.order=cur.x.order??Date.now();const L=dayList(o.day).filter(x=>x.id!==cur.id);if(cur.x.pos!=null&&+cur.x.day===o.day)o.pos=cur.x.pos;else if(L.some(x=>x.pos!=null))o.pos=Math.max(...L.map(x=>x.pos??0))+1}
