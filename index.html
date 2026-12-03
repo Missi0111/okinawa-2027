@@ -224,6 +224,17 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,te
 .chips label{margin:0;color:var(--ink);font-size:14px;display:flex;align-items:center;border-radius:999px;padding:7px 13px;min-height:36px;cursor:pointer;background:var(--cell2);font-weight:700}
 .chips label:has(input:checked){background:var(--gd);color:#fff}
 .chips input{position:absolute;opacity:0;pointer-events:none}
+/* 日期、時間用選的 */
+.f .hint{margin:6px 0 0;font-size:12px;color:var(--sec);font-weight:600}
+.f.tpair{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.tin{position:relative;display:flex;align-items:center;gap:8px}
+.tin input{flex:1;min-width:0;cursor:pointer}
+.tin input::-webkit-date-and-time-value{text-align:left}
+.tin.empty input{color:transparent}
+.tin.empty::before{content:attr(data-ph);position:absolute;left:0;top:50%;transform:translateY(-50%);color:var(--sec);opacity:.7;font-size:17px;font-weight:500;pointer-events:none;white-space:nowrap}
+.tclr{flex:none;display:grid;place-items:center;width:32px;height:32px;padding:0;border:0;background:var(--cell2);color:var(--sec);border-radius:50%;cursor:pointer}
+.tclr[hidden]{display:none}
+.tclr svg{width:14px;height:14px}
 .save{width:100%;border:0;background:var(--g);color:light-dark(#fff,#08200f);border-radius:999px;min-height:54px;font-size:17px;font-weight:800;margin-top:16px;cursor:pointer}
 .delb{width:100%;border:0;background:none;color:var(--coral);min-height:48px;font-size:15px;font-weight:800;margin-top:6px;cursor:pointer}
 .whoami{flex:none;display:flex;align-items:center;gap:8px;border:0;border-radius:999px;background:var(--cell);box-shadow:var(--sh);padding:4px 12px 4px 4px;font-size:14px;font-weight:800;cursor:pointer;max-width:48%}
@@ -571,8 +582,8 @@ function render(){
   if(sl){sl.scrollLeft=slideIdx*sl.clientWidth;let raf=0;sl.addEventListener('scroll',()=>{cancelAnimationFrame(raf);raf=requestAnimationFrame(()=>{const i=Math.round(sl.scrollLeft/Math.max(1,sl.clientWidth));if(i!==slideIdx){slideIdx=i;document.querySelectorAll('.dots button').forEach((b,k)=>b.setAttribute('aria-current',k===i))}})},{passive:true})}
 }
 const F={
-  items:[['day','天數','select',DAYS.map((d,i)=>[i+1,d[0]+'・'+(i<4?'4':'5')+'/'+d[2]+' 週'+d[1]])],['title','名稱'],['time','時間','text','例 09:30，可空白'],['dur','停留','text','例 3 小時'],['place','地圖搜尋','text','Google Map 關鍵字'],['note','備註','area']],
-  info:[['kind','類別','select',Object.entries(KIND).map(([k,v])=>[k,v[0]])],['title','名稱'],['when','日期／時間','text','例 4/28 18:00'],['status','狀態','select',ST.map(s=>[s,s])],['place','地圖搜尋','text','Google Map 關鍵字，例 暖暮 那覇'],['detail','細節','area'],['link','連結','text','訂位網址 https://']],
+  items:[['day','天數','select',DAYS.map((d,i)=>[i+1,d[0]+'・'+(i<4?'4':'5')+'/'+d[2]+' 週'+d[1]])],['title','名稱'],['time','時間','time','點選時間（可空白）'],['dur','停留','text','例 3 小時'],['place','地圖搜尋','text','Google Map 關鍵字'],['note','備註','area']],
+  info:[['kind','類別','select',Object.entries(KIND).map(([k,v])=>[k,v[0]])],['title','名稱'],['when','日期','when'],['status','狀態','select',ST.map(s=>[s,s])],['place','地圖搜尋','text','Google Map 關鍵字，例 暖暮 那覇'],['detail','細節','area'],['link','連結','text','訂位網址 https://']],
   exp:[['title','項目'],['amount','金額','number'],['cur','幣別','select',[['JPY','日圓 JPY'],['TWD','台幣 TWD']]],['payer','誰先付','select',()=>S.meta.members.map(m=>[m.id,m.name])],['among','誰要分','chips'],['day','第幾天','select',[['','—'],...DAYS.map((d,i)=>[i+1,d[0]])]]],
   todos:[['text','待辦事項'],['p','重要程度','pri'],['who','負責人','assign']],
   polls:[['q','問題','text','例 D1 那霸住哪間？'],['options','選項','opts']],
@@ -588,6 +599,8 @@ function field([k,l,t,o],v){
   if(t==='select'){const opts=typeof o==='function'?o():o;return '<div class="f"><label for="'+id+'">'+l+'</label><select id="'+id+'" name="'+k+'">'+opts.map(([a,b])=>'<option value="'+esc(a)+'"'+(String(v??'')===String(a)?' selected':'')+'>'+esc(b)+'</option>').join('')+'</select></div>'}
   if(t==='assign'){const x={who:v},md=wMode(x),ids=wIds(x),M=[['p','指定成員'],['each','各自辦理'],['team','一起討論']];return '<div class="f asg"><label id="l_asg">'+l+'</label><div class="chips" role="radiogroup" aria-labelledby="l_asg">'+M.map(([a,b])=>'<label><input type="radio" name="wm" value="'+a+'"'+(md===a?' checked':'')+'>'+b+'</label>').join('')+'</div><p class="asgh" data-m="p">可以複選；都不選就是未指派</p><p class="asgh" data-m="each">每個人各自勾自己的，全部人都完成才算完成</p><p class="asgh" data-m="team">大家一起討論決定，有結論後任何人都能打勾</p><div class="chips asgm">'+S.meta.members.map(m=>'<label><input type="checkbox" name="who" value="'+esc(m.id)+'"'+(ids.includes(m.id)?' checked':'')+'>'+esc(m.name)+'</label>').join('')+'</div></div>'}
   if(t==='pri'){const cv=PRI.some(p=>p[0]===v)?v:'mid';return '<div class="f"><label id="l_pri">'+l+'</label><div class="chips pri" role="radiogroup" aria-labelledby="l_pri">'+PRI.map(([a,b])=>'<label data-p="'+a+'"><input type="radio" name="'+k+'" value="'+a+'"'+(cv===a?' checked':'')+'>'+b+'</label>').join('')+'</div></div>'}
+  if(t==='time')return '<div class="f"><label for="'+id+'">'+l+'</label>'+tin(k,v,o)+'</div>';
+  if(t==='when'){const p=parseWhen(cur?.x||{});return '<div class="f"><label id="l_wd">'+l+'</label><div class="chips" role="group" aria-labelledby="l_wd">'+DAYS.map((d,i)=>'<label><input type="checkbox" name="wd" value="'+(i+1)+'"'+(p.wd.includes(i+1)?' checked':'')+'>'+d[0]+'・'+dLab(i)+'</label>').join('')+'</div><p class="hint">可複選；住宿就選要住的那幾晚，會自動算成「幾晚」</p></div><div class="f tpair"><div><label for="f_wt1">開始時間</label>'+tin('wt1',p.t1,'點選')+'</div><div><label for="f_wt2">結束時間</label>'+tin('wt2',p.t2,'可空白')+'</div></div><div class="f"><label for="f_wx">補充</label><input id="f_wx" name="wx" type="text" value="'+esc(p.wx)+'" placeholder="例 晚餐、兩天" autocomplete="off"></div>'}
   if(t==='chips'){const sel=v||S.meta.members.map(m=>m.id);return '<div class="f"><label>'+l+'</label><div class="chips">'+S.meta.members.map(m=>'<label><input type="checkbox" name="among" value="'+esc(m.id)+'"'+(sel.includes(m.id)?' checked':'')+'>'+esc(m.name)+'</label>').join('')+'</div></div>'}
   if(t==='opts'){const L=v&&v.length?v:['',''];return '<div class="f"><label id="l_opts">'+l+'</label><div class="opts" data-dl="opts" role="group" aria-labelledby="l_opts">'+L.map((x,i)=>orow(x,v&&v.length?i:'',i,v&&v.length?(cur?.x?.notes||[])[i]:'')).join('')+'</div><button type="button" class="addopt" data-act="addopt"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>新增選項</button></div>'}
   if(t==='grp'){const G=grpList(),cv=v||G[0]||'';return '<div class="f grpf"><label id="l_grp">'+l+'</label>'+(G.length?'<div class="chips" role="radiogroup" aria-labelledby="l_grp">'+G.map(g=>'<label><input type="radio" name="'+k+'" value="'+esc(g)+'"'+(cv===g?' checked':'')+'>'+esc(g)+'</label>').join('')+'<label class="gadd"><input type="radio" name="'+k+'" value="__new">＋ 新分類</label></div>':'<input type="radio" name="'+k+'" value="__new" checked hidden>')+'<input class="gnew" name="gnew" type="text" autocomplete="off" maxlength="20" aria-label="新分類名稱" placeholder="'+esc(o)+'"></div>'}
@@ -600,7 +613,32 @@ const bar=t=>'<div class="grab"></div><div class="pbar"><h2>'+t+'</h2><button ty
 function openSheet(html){$('#pane').innerHTML=html;$('#sheet').classList.add('on');$('#pane').scrollTop=0;if($('#pane .opts'))renum();$('#pane').querySelectorAll('textarea').forEach(grow)}
 // 不支援 field-sizing 的瀏覽器（例如舊版 iPhone）用程式讓輸入框跟著內容長高
 function grow(t){if(CSS.supports?.('field-sizing','content'))return;t.style.height='auto';t.style.height=Math.min(t.scrollHeight+2,innerHeight*.5)+'px'}
-document.addEventListener('input',e=>{if(e.target.matches?.('#pane textarea'))grow(e.target)});
+document.addEventListener('input',e=>{if(e.target.matches?.('#pane textarea'))grow(e.target);if(e.target.type==='time')tsync(e.target)});
+document.addEventListener('change',e=>{if(e.target.type==='time')tsync(e.target)});
+// 時間欄：原生時間選擇器（iPhone 是滾輪），空白時顯示提示字＋可清除
+function tin(k,v,ph){v=/^\d{1,2}:\d{2}$/.test(v||'')?String(v).padStart(5,'0'):'';return '<div class="tin'+(v?'':' empty')+'" data-ph="'+esc(ph||'點選時間')+'"><input id="f_'+k+'" name="'+k+'" type="time" value="'+v+'"><button type="button" class="tclr" data-act="tclr" aria-label="清除時間"'+(v?'':' hidden')+'><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>'}
+function tsync(t){const w=t.closest('.tin');if(!w)return;w.classList.toggle('empty',!t.value);const b=w.querySelector('.tclr');if(b)b.hidden=!t.value}
+// 訂位的日期：存成「第幾天＋時間＋補充」，再組成顯示用的文字；舊資料的文字會盡量自動拆回來
+const dLab=i=>(i<4?4:5)+'/'+DAYS[i][2];
+const dW=i=>{const d=new Date(2027,3,27+i);return (d.getMonth()+1)+'/'+d.getDate()+'（'+'日一二三四五六'[d.getDay()]+'）'};
+const CNN=['','一','兩','三','四','五','六','七'];
+function parseWhen(x){
+  if(Array.isArray(x.wd))return {wd:x.wd.map(Number),t1:x.wt1||'',t2:x.wt2||'',wx:x.wx||''};
+  const s=String(x.when||''),hotel=x.kind==='hotel';
+  const ds=[...s.matchAll(/(\d{1,2})\/(\d{1,2})/g)].map(m=>DAYS.findIndex((d,i)=>(i<4?4:5)===+m[1]&&d[2]===+m[2])).filter(i=>i>=0);
+  const ts=[...s.matchAll(/(\d{1,2}):(\d{2})/g)].map(m=>m[1].padStart(2,'0')+':'+m[2]);
+  const range=/\d\/\d{1,2}[^、,，\d]{0,6}[–—\-~～至到]\s*\d{1,2}\/\d{1,2}/.test(s);
+  let wd=[];if(range&&ds.length>=2){for(let i=ds[0];i<=ds[ds.length-1];i++)wd.push(i+1);if(hotel&&wd.length>1)wd.pop()}else wd=[...new Set(ds.map(i=>i+1))];
+  let wx=s.replace(/\d{1,2}\/\d{1,2}/g,' ').replace(/\d{1,2}:\d{2}/g,' ').replace(/[（(][一二三四五六日][)）]/g,' ').replace(/[–—~～→、,，]|-/g,' ');
+  if(hotel)wx=wx.replace(/[一兩二三四五六七\d]+\s*晚/g,' ');
+  return {wd,t1:ts[0]||'',t2:ts[1]||'',wx:wx.replace(/\s+/g,' ').trim()};
+}
+function genWhen(p,kind){
+  const w=[...p.wd].sort((a,b)=>a-b).map(n=>n-1),n=w.length,run=n>1&&w[n-1]-w[0]===n-1;let d='';
+  if(n){if(kind==='hotel')d=(n===1?dW(w[0]):run?dW(w[0])+'–'+dW(w[n-1]+1):w.map(dW).join('、'))+' '+(CNN[n]||n)+'晚';else d=n===1?dW(w[0]):run&&n>2?dW(w[0])+'–'+dW(w[n-1]):w.map(dW).join('、')}
+  const t=p.t1&&p.t2?p.t1+' → '+p.t2:p.t1?p.t1:p.t2?'到 '+p.t2:'';
+  return [d,t,p.wx].filter(Boolean).join(' ').replace(/） /g,'）');
+}
 function open(coll,id){
   if(!db)return toast(noCfg?'請先完成 Firebase 設定。':'還在連線，請稍等一下。');
   const src={items:S.items,info:S.info,exp:S.exp,todos:S.todos,polls:S.polls,pack:myPack(),notes:S.notes}[coll];
@@ -828,6 +866,7 @@ async function save(e){
     }else{
       const o={};F[cur.coll].forEach(([k,,t])=>{o[k]=t==='chips'?fd.getAll(k):t==='assign'?(fd.get('wm')==='p'?fd.getAll(k):String(fd.get('wm'))):(fd.get(k)??'').toString().trim()});
       if(cur.coll==='items'){o.day=+o.day;o.order=cur.x.order??Date.now();const L=dayList(o.day).filter(x=>x.id!==cur.id);if(cur.x.pos!=null&&+cur.x.day===o.day)o.pos=cur.x.pos;else if(L.some(x=>x.pos!=null))o.pos=Math.max(...L.map(x=>x.pos??0))+1}
+      if(cur.coll==='info'){const p={wd:fd.getAll('wd').map(Number).sort((a,b)=>a-b),t1:String(fd.get('wt1')||''),t2:String(fd.get('wt2')||''),wx:String(fd.get('wx')||'').trim()};o.wd=p.wd;o.wt1=p.t1;o.wt2=p.t2;o.wx=p.wx;o.when=genWhen(p,o.kind)}
       if(cur.coll==='exp'){o.amount=+o.amount||0;o.ts=cur.x.ts??Date.now();o.day=o.day?+o.day:''}
       if(cur.coll==='info'||cur.coll==='pack'||cur.coll==='notes'||cur.coll==='polls')o.order=cur.x.order??Date.now();
       if(cur.coll==='todos'){if(wMode(o)!=='each'||wMode(cur.x)!=='each')o.doneBy={};else o.doneBy=cur.x.doneBy||{};o.done=wMode(o)===wMode(cur.x)&&wMode(o)!=='each'?!!cur.x.done:false;o.order=cur.x.order??Date.now()}
@@ -857,6 +896,7 @@ $('#sheet').addEventListener('click',async e=>{
   if(e.target.id==='sheet'||a?.dataset.act==='close')return close();
   if(a?.dataset.act==='addm')return addMember();
   if(a?.dataset.act==='bkdl')return backupDL();
+  if(a?.dataset.act==='tclr'){const i=a.parentElement.querySelector('input');i.value='';i.dispatchEvent(new Event('input',{bubbles:true}));return}
   if(a?.dataset.act==='theme'){setTheme(a.dataset.v);a.parentElement.querySelectorAll('button').forEach(b=>b.setAttribute('aria-checked',b===a));return}
   if(a?.dataset.act==='bkapply'){a.disabled=true;return backupApply()}
   if(a?.dataset.act==='addopt')return addOpt();
