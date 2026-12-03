@@ -217,7 +217,9 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,te
 .f input,.f select,.f textarea{width:100%;font-size:17px;font-weight:600;border:0;background:none;padding:4px 0;min-height:32px;outline-offset:4px;-webkit-appearance:none;appearance:none}
 .f input::placeholder,.f textarea::placeholder{color:var(--sec);font-weight:500;opacity:.7}
 .f select{background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8'%3E%3Cpath d='M1 1l5 5 5-5' fill='none' stroke='%236d776f' stroke-width='2'/%3E%3C/svg%3E") right center no-repeat;padding-right:20px}
-.f textarea{min-height:72px;resize:vertical}
+/* 備註類欄位：給一塊明確的輸入區，打字時自動長高（最多半個螢幕，超過才捲動） */
+.f textarea{display:block;min-height:132px;max-height:50vh;margin-top:6px;padding:12px 14px;border-radius:14px;background:var(--cell2);font-weight:500;line-height:1.6;resize:none;overflow-y:auto;field-sizing:content}
+.f textarea:focus-visible{outline:2px solid var(--g);outline-offset:0}
 .chips{display:flex;flex-wrap:wrap;gap:6px;padding-top:6px}
 .chips label{margin:0;color:var(--ink);font-size:14px;display:flex;align-items:center;border-radius:999px;padding:7px 13px;min-height:36px;cursor:pointer;background:var(--cell2);font-weight:700}
 .chips label:has(input:checked){background:var(--gd);color:#fff}
@@ -595,7 +597,10 @@ function field([k,l,t,o],v){
 let cur=null,tt=0;
 function toast(m){let t=$('.toast');if(!t){t=document.createElement('div');t.className='toast';t.setAttribute('role','status');document.body.append(t)}t.textContent=m;t.classList.add('on');clearTimeout(tt);tt=setTimeout(()=>t.classList.remove('on'),3500)}
 const bar=t=>'<div class="grab"></div><div class="pbar"><h2>'+t+'</h2><button type="button" class="cx" data-act="close" aria-label="關閉"><svg width="14" height="14" viewBox="0 0 14 14"><path d="M2 2l10 10M12 2L2 12" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg></button></div>';
-function openSheet(html){$('#pane').innerHTML=html;$('#sheet').classList.add('on');$('#pane').scrollTop=0;if($('#pane .opts'))renum()}
+function openSheet(html){$('#pane').innerHTML=html;$('#sheet').classList.add('on');$('#pane').scrollTop=0;if($('#pane .opts'))renum();$('#pane').querySelectorAll('textarea').forEach(grow)}
+// 不支援 field-sizing 的瀏覽器（例如舊版 iPhone）用程式讓輸入框跟著內容長高
+function grow(t){if(CSS.supports?.('field-sizing','content'))return;t.style.height='auto';t.style.height=Math.min(t.scrollHeight+2,innerHeight*.5)+'px'}
+document.addEventListener('input',e=>{if(e.target.matches?.('#pane textarea'))grow(e.target)});
 function open(coll,id){
   if(!db)return toast(noCfg?'請先完成 Firebase 設定。':'還在連線，請稍等一下。');
   const src={items:S.items,info:S.info,exp:S.exp,todos:S.todos,polls:S.polls,pack:myPack(),notes:S.notes}[coll];
