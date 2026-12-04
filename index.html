@@ -750,7 +750,7 @@ document.addEventListener('input',e=>{if(e.target.id!=='cmt')return;cmSync();con
 document.addEventListener('keydown',e=>{if(e.target.id==='cmt'&&e.key==='Enter'&&(e.metaKey||e.ctrlKey)&&!e.isComposing){e.preventDefault();cmSend()}});
 function vReports(){
   const L=[...S.reports].sort((a,b)=>(a.st==='new'?0:1)-(b.st==='new'?0:1)||(b.ts||0)-(a.ts||0)),open_=L.filter(r=>!r.st||r.st==='new'||r.st==='working').length;
-  let h='<div class="card rpi"><b>App 有問題、想改什麼，寫在這裡</b><p>Claude 每天早晚各看一次。畫面跑版、按了沒反應這類問題會直接修好；新功能或改設計會先問恬。</p>'+(can()?'<button type="button" class="rpbtn" data-act="report">＋ 回報問題</button>':'')+'</div>';
+  let h='<div class="card rpi"><b>App 有問題、想改什麼，寫在這裡</b><p>Claude 每天中午看一次。畫面跑版、按了沒反應這類問題會直接修好；新功能或改設計會先問恬。</p>'+(can()?'<button type="button" class="rpbtn" data-act="report">＋ 回報問題</button>':'')+'</div>';
   h+='<div class="sh"><h2>回報紀錄</h2><span>'+open_+' 件待處理</span></div>';
   h+=L.length?'<div class="plist">'+L.map(r=>{const st=RST[r.st]||RST.new;return '<div class="it rp"'+(can()&&(!r.st||r.st==='new')?' data-e="reports" data-id="'+esc(r.id)+'"':'')+'><div class="m"><div class="rph"><span class="rps" style="background:var('+st[1]+')">'+st[0]+'</span><small>'+esc(RPG[r.page]||'')+'・'+esc(mem(r.by))+'・'+ago(r.ts)+'</small></div><p class="rpt">'+esc(r.text)+'</p>'+(r.reply?'<div class="rpr"><b>Claude 回覆</b>'+esc(r.reply)+'</div>':'')+'</div></div>'}).join('')+'</div>':'<div class="card"><p class="empty">還沒有回報</p></div>';
   return h;
