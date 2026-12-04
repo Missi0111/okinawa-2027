@@ -136,6 +136,25 @@ h1{margin:0;font-size:30px;font-weight:900;line-height:1.1;letter-spacing:-.01em
 body.dragging,body.dragging *{-webkit-user-select:none;user-select:none;cursor:grabbing}
 .dot{flex:none;width:46px;height:46px;border-radius:50%;display:grid;place-items:center;font-size:17px;font-weight:900}
 .it .m{flex:1}
+/* 備選地點 */
+.sh.alth{margin-top:28px}
+/* 問題回報 */
+.rpi{padding:18px}
+.rpi b{display:block;font-size:16px;font-weight:800}
+.rpi p{margin:6px 0 12px;font-size:14px;color:var(--sec);line-height:1.6}
+.it.rp{display:block}
+.rph{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.rps{font-size:12px;font-weight:800;padding:2px 10px;border-radius:999px;color:var(--ink)}
+.rph small{font-size:12px;color:var(--sec);font-weight:700}
+.rpt{margin:8px 0 0!important;color:var(--ink)!important;font-size:15px!important;line-height:1.6}
+.rpr{margin-top:10px;padding:10px 12px;border-radius:12px;background:var(--cell2);font-size:14px;line-height:1.6;white-space:pre-wrap}
+.it .rpr b{display:block;font-size:12px;font-weight:800;line-height:1.4;color:var(--sec);margin-bottom:2px}
+.rpbtn{border:0;border-radius:999px;background:var(--g);color:light-dark(#fff,#08200f);font:inherit;font-size:15px;font-weight:800;min-height:44px;padding:0 20px;cursor:pointer}
+.it.alt .dot{background:var(--cell2);color:var(--sec)}
+.it.alt .dot svg{width:20px;height:20px}
+.altin{flex:none;align-self:center;border:0;border-radius:999px;padding:0 14px;min-height:36px;background:color-mix(in srgb,var(--g) 16%,transparent);color:light-dark(var(--gd),var(--g));font:inherit;font-size:13px;font-weight:800;white-space:nowrap;cursor:pointer}
+.f .altck{display:flex;align-items:center;gap:10px;margin:0;font-size:16px;font-weight:700;color:var(--ink);cursor:pointer;min-height:32px}
+.f .altck input{flex:none;width:22px;height:22px;min-height:0;margin:0;padding:0;-webkit-appearance:checkbox;appearance:auto;accent-color:var(--g)}
 .it b{display:block;font-size:17px;font-weight:800;line-height:1.3}
 .meta{display:flex;flex-wrap:wrap;gap:6px;margin-top:4px}
 .meta span{font-size:13px;font-weight:700;padding:2px 9px;border-radius:12px;background:var(--cell2);max-width:100%;overflow-wrap:anywhere;font-variant-numeric:tabular-nums}
@@ -317,7 +336,7 @@ label.save{display:grid;place-items:center}
 .vfoot span{font:800 14px Nunito,sans-serif;opacity:.8;font-variant-numeric:tabular-nums}
 .vfoot .vd{background:none;color:#ff8a6b}
 .vfoot button:disabled{opacity:.3}
-.seg{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px;background:light-dark(var(--cell2),#161d18);border-radius:999px;padding:4px;margin:0 0 16px}
+.seg{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:4px;background:light-dark(var(--cell2),#161d18);border-radius:999px;padding:4px;margin:0 0 16px}
 .seg button{border:0;background:none;border-radius:999px;min-height:40px;font-size:14px;font-weight:800;color:var(--sec);cursor:pointer;white-space:nowrap}
 .seg button[aria-selected=true],.seg button[aria-checked=true]{background:light-dark(var(--cell),#2c3830);color:var(--ink);box-shadow:var(--sh)}
 .seg.s3{grid-template-columns:repeat(3,minmax(0,1fr));margin:0}
@@ -364,7 +383,7 @@ const DAYS=[['D1','二',27],['D2','三',28],['D3','四',29],['D4','五',30],['D5
 const PAL=['--lime','--peach','--lilac','--sky','--butter'];
 const KIND={flight:['航班','--lilac','<path d="M10 14l-6 2 1 2 6-1 3 5h2l-1-6 6-3a1.5 1.5 0 00-1-3l-6 2-5-6H7l2 7z" fill="currentColor"/>'],hotel:['住宿','--peach','<path d="M3 18V7M3 14h18v4M21 14v-2a3 3 0 00-3-3h-7v5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><circle cx="7" cy="11.5" r="1.8" fill="currentColor"/>'],car:['交通','--lime','<path d="M4 16V9a3 3 0 013-3h10a3 3 0 013 3v7zM4 12h16M7 16v2M17 16v2" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>'],food:['餐廳','--sky','<path d="M7 3v8M5 3v5a2 2 0 004 0V3M7 11v10M16 3c-2 0-3 2.5-3 6 0 2 1 3 3 3v9M16 3v18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>'],other:['其他','--butter','<path d="M12 8v5M12 16.5v.01" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/><circle cx="12" cy="12" r="8.5" fill="none" stroke="currentColor" stroke-width="2"/>']};
 const ST=['已訂','待訂','考慮中','—'];
-const S={meta:{members:[],rate:0.21,days:[]},items:[],info:[],exp:[],todos:[],polls:[],docs:[],pack:[],notes:[]};
+const S={meta:{members:[],rate:0.21,days:[]},items:[],info:[],exp:[],todos:[],polls:[],docs:[],pack:[],notes:[],reports:[]};
 const TRIP=['2027-04-27','2027-04-28','2027-04-29','2027-04-30','2027-05-01','2027-05-02'];
 const ymd=(t=new Date())=>t.getFullYear()+'-'+String(t.getMonth()+1).padStart(2,'0')+'-'+String(t.getDate()).padStart(2,'0');
 const tripDay=()=>TRIP.indexOf(ymd())+1;
@@ -412,7 +431,7 @@ const ini=id=>esc((mem(id).split('・').pop().trim()||'?')[0]);
 const ci=id=>PAL[Math.max(0,S.meta.members.findIndex(m=>m.id===id))%PAL.length];
 const sortI=(a,b)=>a.time&&b.time&&a.time!==b.time?(a.time<b.time?-1:1):(a.order||0)-(b.order||0);
 // 拖曳過的那天依 pos 排；沒拖曳過的照時間
-const dayList=d=>{const L=S.items.filter(x=>+x.day===d);return [...L.filter(x=>x.pos!=null).sort((a,b)=>a.pos-b.pos),...L.filter(x=>x.pos==null).sort(sortI)]};
+const dayList=d=>{const L=S.items.filter(x=>+x.day===d&&!x.alt);return [...L.filter(x=>x.pos!=null).sort((a,b)=>a.pos-b.pos),...L.filter(x=>x.pos==null).sort(sortI)]};
 const dgrip=(n=2)=>n>1&&can()?'<button type="button" class="grip" data-grip aria-label="拖曳調整順序（也可用上下鍵）">'+grip+'</button>':'';
 const grip='<svg viewBox="0 0 16 16" fill="currentColor"><circle cx="5.5" cy="3.5" r="1.5"/><circle cx="10.5" cy="3.5" r="1.5"/><circle cx="5.5" cy="8" r="1.5"/><circle cx="10.5" cy="8" r="1.5"/><circle cx="5.5" cy="12.5" r="1.5"/><circle cx="10.5" cy="12.5" r="1.5"/></svg>';
 const frac=(a,b)=>b?Math.min(1,a/b):0;
@@ -438,9 +457,14 @@ function vPlan(){
   const past=(x,i)=>isT&&timed(i)&&i<cu;
   const dt=esc(S.meta.days[day-1]||'第 '+day+' 天');
   h+='<div class="sh"><h2>'+(can()?'<button type="button" class="dt" data-act="dayt" aria-label="編輯每日標題">'+dt+'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h4L19 9l-4-4L4 16z"/><path d="M13.5 6.5l4 4"/></svg></button>':dt)+'</h2><span>'+(day<5?'4':'5')+'/'+DAYS[day-1][2]+'・'+L.length+' 站</span></div>';
+  const AL=altList(day);
   h+=L.length?'<div class="plist" data-dl="items">'+L.map((x,i)=>'<div class="it'+(i===nx?' nx':i===cu?' cu':past(x,i)?' past':'')+'" data-e="items" data-id="'+esc(x.id)+'"><span class="dot" style="background:var('+PAL[i%PAL.length]+')">'+(i+1)+'</span><div class="m">'+(i===nx?'<span class="nxb">下一站</span>':i===cu?'<span class="nxb cub">現在</span>':'')+'<b>'+esc(x.title)+'</b>'+(x.time||x.dur?'<div class="meta">'+(x.time?'<span>'+esc(x.time)+'</span>':'')+(x.dur?'<span>'+esc(x.dur)+'</span>':'')+'</div>':'')+(x.note?'<p>'+esc(x.note)+'</p>':'')+(x.place?'<a class="link" target="_blank" rel="noopener" href="https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(x.place)+'">'+pin+esc(x.place)+'</a>':'')+'</div>'+(can()&&L.length>1?'<button type="button" class="grip" data-grip aria-label="拖曳調整順序（也可用上下鍵）">'+grip+'</button>':can()?go:'')+'</div>').join('')+'</div>':'<div class="card"><p class="empty">這天還沒有安排，按下方＋新增</p></div>';
+  // 備選地點：想去但還沒排進行程的地方，不算站數、不參與「下一站」
+  h+='<div class="sh alth"><h2>備選地點</h2>'+(can()?'<button type="button" data-act="addalt">＋ 新增備選</button>':'<span>'+AL.length+' 個</span>')+'</div>';
+  h+=AL.length?'<div class="plist alts">'+AL.map(x=>'<div class="it alt" data-e="items" data-id="'+esc(x.id)+'"><span class="dot" aria-hidden="true">'+pin+'</span><div class="m"><b>'+esc(x.title)+'</b>'+(x.time||x.dur?'<div class="meta">'+(x.time?'<span>'+esc(x.time)+'</span>':'')+(x.dur?'<span>'+esc(x.dur)+'</span>':'')+'</div>':'')+(x.note?'<p>'+esc(x.note)+'</p>':'')+(x.place?'<a class="link" target="_blank" rel="noopener" href="https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(x.place)+'">'+pin+esc(x.place)+'</a>':'')+'</div>'+(can()?'<button type="button" class="altin" data-act="altin" data-id="'+esc(x.id)+'" aria-label="把'+esc(x.title)+'排進行程">排進行程</button>':'')+'</div>').join('')+'</div>':'<div class="card"><p class="empty">想去但還沒排進行程的地方，可以先放這裡</p></div>';
   return h;
 }
+const altList=d=>S.items.filter(x=>+x.day===d&&x.alt).sort((a,b)=>(a.order||0)-(b.order||0));
 const plus='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>';
 const KO=Object.keys(KIND);
 // 我的單據：機票、入境 QR Code 等個人資料，只存在這支手機的 IndexedDB，不上傳、離線也能開
@@ -515,7 +539,7 @@ function vMoney(){
   h+='<div class="sh"><h2>花費明細</h2><span>'+E.length+' 筆</span></div><div class="card ls">'+(E.length?E.map(e=>'<div class="r" data-e="exp" data-id="'+esc(e.id)+'"><span class="av" style="background:var('+ci(e.payer)+')">'+ini(e.payer)+'</span><div class="m"><div class="t1">'+esc(e.title)+'</div><div class="t2">'+esc(mem(e.payer))+' 先付・'+(e.among||[]).length+' 人分'+(e.day?'・D'+esc(e.day):'')+'</div></div><span class="v">'+(e.cur==='JPY'?'¥'+(+e.amount).toLocaleString():money(e.amount))+'</span></div>').join(''):'<p class="empty">還沒有花費，誰先付錢就按＋記一筆</p>')+'</div>';
   return h;
 }
-let seg=['todo','poll','pack','note'].includes(LS.get('okinawa-seg'))?LS.get('okinawa-seg'):'todo';
+let seg=['todo','poll','pack','note','bug'].includes(LS.get('okinawa-seg'))?LS.get('okinawa-seg'):'todo';
 // 我的行李：只存在這支手機（localStorage），不同步。第一次打開時，用團體共用的建議清單當起點複製一份。
 const MP='okinawa-mypack';
 const myPack=()=>{let v=null;try{v=JSON.parse(LS.get(MP)||'null')}catch(e){}if(!Array.isArray(v)){if(!S.pack.length)return [];v=S.pack.map(x=>({id:x.id,group:x.group||'其他',text:x.text||'',note:x.note||'',order:x.order||0}));LS.set(MP,JSON.stringify(v))}return v};
@@ -548,6 +572,16 @@ function vPack(){
   for(const g of G){const L=P.filter(x=>(x.group||'其他')===g);h+='<div class="sh"><h2>'+esc(g)+'</h2><span class="shr"><span>'+L.filter(x=>ck.has(x.id)).length+' / '+L.length+'</span><button type="button" data-act="grp" data-g="'+esc(g)+'" aria-label="編輯分類 '+esc(g)+'">編輯</button></span></div><div class="card ls" data-dl="pack">'+L.map(x=>'<div class="r'+(ck.has(x.id)?' done':'')+'" data-e="pack" data-id="'+esc(x.id)+'"><button type="button" class="ck" role="checkbox" aria-label="已準備" aria-checked="'+ck.has(x.id)+'" data-pk="'+esc(x.id)+'">'+tick+'</button><div class="m"><div class="t1">'+esc(x.text)+'</div>'+(x.note?'<div class="t2">'+esc(x.note)+'</div>':'')+'</div>'+dgrip(L.length)+'</div>').join('')+'</div>'}
   return P.length?h:h+'<div class="card"><p class="empty">還沒有行李清單，按下方＋新增</p></div>';
 }
+// 問題回報：旅伴寫下 App 的問題或建議；Claude 每天早晚整理，能修的 bug 直接修好並回覆
+const RST={new:['待處理','--butter'],working:['處理中','--sky'],fixed:['已修好','--lime'],ask:['等恬決定','--peach'],no:['不處理','--cell2']},RPG={plan:'行程',info:'訂位',money:'分帳',list:'清單',other:'整個 App'};
+const ago=t=>{if(!t)return '';const d=new Date(t);return (d.getMonth()+1)+'/'+d.getDate()+' '+String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0')};
+function vReports(){
+  const L=[...S.reports].sort((a,b)=>(a.st==='new'?0:1)-(b.st==='new'?0:1)||(b.ts||0)-(a.ts||0)),open_=L.filter(r=>!r.st||r.st==='new'||r.st==='working').length;
+  let h='<div class="card rpi"><b>App 有問題、想改什麼，寫在這裡</b><p>Claude 每天早晚各看一次。畫面跑版、按了沒反應這類問題會直接修好；新功能或改設計會先問恬。</p>'+(can()?'<button type="button" class="rpbtn" data-act="report">＋ 回報問題</button>':'')+'</div>';
+  h+='<div class="sh"><h2>回報紀錄</h2><span>'+open_+' 件待處理</span></div>';
+  h+=L.length?'<div class="plist">'+L.map(r=>{const st=RST[r.st]||RST.new;return '<div class="it rp"'+(can()&&(!r.st||r.st==='new')?' data-e="reports" data-id="'+esc(r.id)+'"':'')+'><div class="m"><div class="rph"><span class="rps" style="background:var('+st[1]+')">'+st[0]+'</span><small>'+esc(RPG[r.page]||'')+'・'+esc(mem(r.by))+'・'+ago(r.ts)+'</small></div><p class="rpt">'+esc(r.text)+'</p>'+(r.reply?'<div class="rpr"><b>Claude 回覆</b>'+esc(r.reply)+'</div>':'')+'</div></div>'}).join('')+'</div>':'<div class="card"><p class="empty">還沒有回報</p></div>';
+  return h;
+}
 function vNotes(){
   const N=[...S.notes].sort((a,b)=>(a.order||0)-(b.order||0));
   return N.length?'<div data-dl="notes">'+N.map((n,i)=>'<details class="nc" data-id="'+esc(n.id)+'" data-nid="'+esc(n.id)+'"'+(openN.has(n.id)?' open':'')+'><summary><span class="ni" style="background:var('+PAL[i%PAL.length]+')">'+esc(n.icon||'📌')+'</span><b>'+esc(n.title)+'</b>'+dgrip(N.length)+chev+'</summary><div class="nb">'+md(n.body)+(can()?'<div class="nf"><button type="button" class="more" data-e2="notes" data-id="'+esc(n.id)+'">編輯</button></div>':'')+'</div></details>').join('')+'</div>':'<div class="card"><p class="empty">還沒有須知，按下方＋新增</p></div>';
@@ -560,9 +594,10 @@ function vPolls(){
 
 function vList(){
   const T=[...S.todos].sort((a,b)=>(a.order||0)-(b.order||0)),TO=T.filter(t=>!tDone(t)),TD=T.filter(t=>tDone(t));
-  let h=top('出發前要搞定的事','清單')+'<div class="seg" role="tablist" aria-label="清單分類">'+[['todo','待辦'],['poll','投票'],['pack','我的行李'],['note','須知']].map(([k,l])=>'<button type="button" role="tab" aria-selected="'+(seg===k)+'" data-seg="'+k+'">'+l+'</button>').join('')+'</div>';
+  let h=top('出發前要搞定的事','清單')+'<div class="seg" role="tablist" aria-label="清單分類">'+[['todo','待辦'],['poll','投票'],['pack','行李'],['note','須知'],['bug','回報']].map(([k,l])=>'<button type="button" role="tab" aria-selected="'+(seg===k)+'" data-seg="'+k+'">'+l+'</button>').join('')+'</div>';
   if(seg==='pack')return h+vPack();
   if(seg==='note')return h+vNotes();
+  if(seg==='bug')return h+vReports();
   if(seg==='poll')return h+vPolls();
   h+=(KEY&&!noKey?'<div class="card inst2" style="background:var(--sky)"><div style="flex:1"><b>邀請旅伴</b><p>把秘密連結傳到群組，旅伴點開就能一起編輯。不要公開貼出去。</p></div><button type="button" class="go2" data-act="share">複製連結</button></div>':'')+'<div class="sh"><h2>待辦</h2><span>'+TD.length+' / '+T.length+' 完成</span></div>';
   const trow=t=>{const all=wMode(t)==='each',ids=wIds(t),nm=ids.filter(i=>S.meta.members.some(m=>m.id===i)),dn=tDone(t),M=S.meta.members,ok=all?M.filter(m=>t.doneBy?.[m.id]):[],left=all?M.filter(m=>!t.doneBy?.[m.id]):[],mine=all?!!(me&&t.doneBy?.[me]):!!t.done;
@@ -591,15 +626,16 @@ function render(){
   if(sl){sl.scrollLeft=slideIdx*sl.clientWidth;let raf=0;sl.addEventListener('scroll',()=>{cancelAnimationFrame(raf);raf=requestAnimationFrame(()=>{const i=Math.round(sl.scrollLeft/Math.max(1,sl.clientWidth));if(i!==slideIdx){slideIdx=i;document.querySelectorAll('.dots button').forEach((b,k)=>b.setAttribute('aria-current',k===i))}})},{passive:true})}
 }
 const F={
-  items:[['day','天數','select',DAYS.map((d,i)=>[i+1,d[0]+'・'+(i<4?'4':'5')+'/'+d[2]+' 週'+d[1]])],['title','名稱'],['time','時間','time','點選時間（可空白）'],['dur','停留','text','例 3 小時'],['place','地圖搜尋','text','Google Map 關鍵字'],['note','備註','area']],
+  items:[['day','天數','select',DAYS.map((d,i)=>[i+1,d[0]+'・'+(i<4?'4':'5')+'/'+d[2]+' 週'+d[1]])],['title','名稱'],['time','時間','time','點選時間（可空白）'],['dur','停留','text','例 3 小時'],['place','地圖搜尋','text','Google Map 關鍵字'],['note','備註','area'],['alt','備選','alt']],
   info:[['kind','類別','select',Object.entries(KIND).map(([k,v])=>[k,v[0]])],['title','名稱'],['when','日期','when'],['status','狀態','select',ST.map(s=>[s,s])],['place','地圖搜尋','text','Google Map 關鍵字，例 暖暮 那覇'],['detail','細節','area'],['link','連結','text','訂位網址 https://']],
   exp:[['title','項目'],['amount','金額','number'],['cur','幣別','select',[['JPY','日圓 JPY'],['TWD','台幣 TWD']]],['payer','誰先付','select',()=>S.meta.members.map(m=>[m.id,m.name])],['among','誰要分','chips'],['day','第幾天','select',[['','—'],...DAYS.map((d,i)=>[i+1,d[0]])]]],
   todos:[['text','待辦事項'],['p','重要程度','pri'],['who','負責人','assign']],
   polls:[['q','問題','text','例 D1 那霸住哪間？'],['options','選項','opts']],
   pack:[['group','分類','grp','例 隨身包'],['text','物品'],['note','備註','text','可空白']],
+  reports:[['page','在哪一頁','select',[['plan','行程'],['info','訂位'],['money','分帳'],['list','清單'],['other','其他／整個 App']]],['text','問題或建議','area','例：分帳頁按儲存沒反應／希望行程可以…']],
   notes:[['icon','圖示','text','一個 emoji，例 🆘'],['title','標題'],['body','內容','area','一行一點；「- 」開頭會變清單。連結直接貼網址，或寫成 [文字](網址)']]
 };
-const TT={items:'行程',info:'訂位資訊',exp:'花費',todos:'待辦',polls:'投票',pack:'行李',notes:'須知'};
+const TT={items:'行程',info:'訂位資訊',exp:'花費',todos:'待辦',polls:'投票',pack:'行李',notes:'須知',reports:'回報'};
 const orow=(val,oi,n,note)=>'<div class="orow" data-i="'+oi+'"><span class="ob" aria-hidden="true"></span><div class="oin"><input type="text" aria-label="選項 '+(n+1)+'" placeholder="選項 '+(n+1)+'" autocomplete="off" enterkeyhint="next" value="'+esc(val)+'"><input type="text" class="onote" aria-label="選項 '+(n+1)+' 的說明" placeholder="補充說明（可空白）" autocomplete="off" enterkeyhint="next" value="'+esc(note||'')+'"></div><button type="button" class="odel" data-act="delopt" aria-label="刪除這個選項"><svg width="12" height="12" viewBox="0 0 14 14"><path d="M2 2l10 10M12 2L2 12" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg></button><button type="button" class="grip" data-grip aria-label="拖曳調整選項順序（也可用上下鍵）">'+grip+'</button></div>';
 function renum(){const R=[...document.querySelectorAll('#pane .orow')];R.forEach((r,n)=>{const i=r.querySelector('input');i.placeholder='選項 '+(n+1);i.setAttribute('aria-label','選項 '+(n+1));r.querySelector('.onote')?.setAttribute('aria-label','選項 '+(n+1)+' 的說明')});document.querySelectorAll('#pane .odel').forEach(b=>b.hidden=R.length<=2)}
 function addOpt(after){const box=$('#pane .opts');if(!box)return;const t=document.createElement('div');t.innerHTML=orow('','',0);const r=t.firstChild;after?after.after(r):box.append(r);renum();r.querySelector('input').focus()}
@@ -608,6 +644,7 @@ function field([k,l,t,o],v){
   if(t==='select'){const opts=typeof o==='function'?o():o;return '<div class="f"><label for="'+id+'">'+l+'</label><select id="'+id+'" name="'+k+'">'+opts.map(([a,b])=>'<option value="'+esc(a)+'"'+(String(v??'')===String(a)?' selected':'')+'>'+esc(b)+'</option>').join('')+'</select></div>'}
   if(t==='assign'){const x={who:v},md=wMode(x),ids=wIds(x),M=[['p','指定成員'],['each','各自辦理'],['team','一起討論']];return '<div class="f asg"><label id="l_asg">'+l+'</label><div class="chips" role="radiogroup" aria-labelledby="l_asg">'+M.map(([a,b])=>'<label><input type="radio" name="wm" value="'+a+'"'+(md===a?' checked':'')+'>'+b+'</label>').join('')+'</div><p class="asgh" data-m="p">可以複選；都不選就是未指派</p><p class="asgh" data-m="each">每個人各自勾自己的，全部人都完成才算完成</p><p class="asgh" data-m="team">大家一起討論決定，有結論後任何人都能打勾</p><div class="chips asgm">'+S.meta.members.map(m=>'<label><input type="checkbox" name="who" value="'+esc(m.id)+'"'+(ids.includes(m.id)?' checked':'')+'>'+esc(m.name)+'</label>').join('')+'</div></div>'}
   if(t==='pri'){const cv=PRI.some(p=>p[0]===v)?v:'mid';return '<div class="f"><label id="l_pri">'+l+'</label><div class="chips pri" role="radiogroup" aria-labelledby="l_pri">'+PRI.map(([a,b])=>'<label data-p="'+a+'"><input type="radio" name="'+k+'" value="'+a+'"'+(cv===a?' checked':'')+'>'+b+'</label>').join('')+'</div></div>'}
+  if(t==='alt')return '<div class="f"><label class="altck"><input type="checkbox" name="alt" value="1"'+(v?' checked':'')+'><span>放在備選地點</span></label><p class="hint">勾選後不會排進當天行程，之後隨時可以按「排進行程」</p></div>';
   if(t==='time')return '<div class="f"><label for="'+id+'">'+l+'</label>'+tin(k,v,o)+'</div>';
   if(t==='when'){const p=parseWhen(cur?.x||{});return '<div class="f"><label id="l_wd">'+l+'</label><div class="chips" role="group" aria-labelledby="l_wd">'+DAYS.map((d,i)=>'<label><input type="checkbox" name="wd" value="'+(i+1)+'"'+(p.wd.includes(i+1)?' checked':'')+'>'+d[0]+'・'+dLab(i)+'</label>').join('')+'</div><p class="hint">可複選；住宿就選要住的那幾晚，會自動算成「幾晚」</p></div><div class="f tpair"><div><label for="f_wt1">開始時間</label>'+tin('wt1',p.t1,'點選')+'</div><div><label for="f_wt2">結束時間</label>'+tin('wt2',p.t2,'可空白')+'</div></div><div class="f"><label for="f_wx">補充</label><input id="f_wx" name="wx" type="text" value="'+esc(p.wx)+'" placeholder="例 晚餐、兩天" autocomplete="off"></div>'}
   if(t==='chips'){const sel=v||S.meta.members.map(m=>m.id);return '<div class="f"><label>'+l+'</label><div class="chips">'+S.meta.members.map(m=>'<label><input type="checkbox" name="among" value="'+esc(m.id)+'"'+(sel.includes(m.id)?' checked':'')+'>'+esc(m.name)+'</label>').join('')+'</div></div>'}
@@ -648,12 +685,12 @@ function genWhen(p,kind){
   const t=p.t1&&p.t2?p.t1+' → '+p.t2:p.t1?p.t1:p.t2?'到 '+p.t2:'';
   return [d,t,p.wx].filter(Boolean).join(' ').replace(/） /g,'）');
 }
-function open(coll,id){
+function open(coll,id,pre){
   if(!db)return toast(noCfg?'請先完成 Firebase 設定。':'還在連線，請稍等一下。');
-  const src={items:S.items,info:S.info,exp:S.exp,todos:S.todos,polls:S.polls,pack:myPack(),notes:S.notes}[coll];
-  const x=id?{...(src.find(d=>d.id===id)||{})}:{day,kind:'other',cur:'JPY',status:'待訂',payer:S.meta.members[0]?.id};
-  cur={coll,id,x};
-  openSheet(bar((id?'編輯':'新增')+TT[coll])+'<div class="card">'+F[coll].map(f=>field(f,x[f[0]])).join('')+'</div>'+(coll==='info'?(id?'<div class="sh"><h2>單據</h2><button type="button" data-act="up">＋ 上傳單據</button></div>'+(docsOf(id).length?'<div class="card docs">'+docsOf(id).map(d=>tile(d,id)).join('')+'</div>':'<p class="note">還沒有單據</p>'):'<p class="note">儲存後就能上傳這筆訂位的單據。</p>'):'')+(coll==='pack'?'<p class="note priv">'+lock+'只存在你這支手機，其他人看不到。</p>':'')+'<button class="save" type="submit">儲存</button>'+(id?'<button type="button" class="delb" data-act="del">刪除此'+TT[coll]+'</button>':''));
+  const src={items:S.items,info:S.info,exp:S.exp,todos:S.todos,polls:S.polls,pack:myPack(),notes:S.notes,reports:S.reports}[coll];
+  const x=id?{...(src.find(d=>d.id===id)||{})}:{day,kind:'other',cur:'JPY',status:'待訂',payer:S.meta.members[0]?.id,...(pre||{})};
+  cur={coll,id,x};const tt=coll==='items'&&x.alt?'備選地點':TT[coll];
+  openSheet(bar((id?'編輯':'新增')+tt)+'<div class="card">'+F[coll].map(f=>field(f,x[f[0]])).join('')+'</div>'+(coll==='info'?(id?'<div class="sh"><h2>單據</h2><button type="button" data-act="up">＋ 上傳單據</button></div>'+(docsOf(id).length?'<div class="card docs">'+docsOf(id).map(d=>tile(d,id)).join('')+'</div>':'<p class="note">還沒有單據</p>'):'<p class="note">儲存後就能上傳這筆訂位的單據。</p>'):'')+(coll==='pack'?'<p class="note priv">'+lock+'只存在你這支手機，其他人看不到。</p>':'')+'<button class="save" type="submit">儲存</button>'+(id?'<button type="button" class="delb" data-act="del">刪除此'+tt+'</button>':''));
 }
 function openGrp(g){
   const G=grpList(),i=G.indexOf(g),n=myPack().filter(x=>(x.group||'其他')===g).length;if(i<0)return close();
@@ -676,7 +713,7 @@ function openWho(){
 // 外觀：空字串＝跟隨系統；選擇只存在這支手機
 const thm=()=>{try{return localStorage.getItem('okinawa-theme')||''}catch(e){return ''}};
 function setTheme(v){try{v?localStorage.setItem('okinawa-theme',v):localStorage.removeItem('okinawa-theme')}catch(e){}const r=document.documentElement;if(v)r.dataset.theme=v;else delete r.dataset.theme;const M=document.querySelectorAll('meta[name=theme-color]');if(M[0])M[0].content=v==='dark'?'#0f1511':'#f5f1ea';if(M[1])M[1].content=v==='light'?'#f5f1ea':'#0f1511'}
-const BKC=[['items','items'],['info','info'],['expenses','exp'],['todos','todos'],['polls','polls'],['notes','notes'],['pack','pack']];
+const BKC=[['items','items'],['info','info'],['expenses','exp'],['todos','todos'],['polls','polls'],['notes','notes'],['pack','pack'],['reports','reports']];
 const u8b64=u=>{let s='';for(let i=0;i<u.length;i+=0x8000)s+=String.fromCharCode.apply(null,u.subarray(i,i+0x8000));return btoa(s)};
 async function backupDL(){
   const st=$('#bkst');if(st)st.textContent='整理中…';
@@ -832,13 +869,23 @@ async function showDoc(){
 }
 function openDoc(id,g){const L=g==='my'?[...MY].sort(mySort):g==='all'?[...S.docs].sort(dSort):g.startsWith('k:')?[...S.docs].filter(d=>dKind(d)===g.slice(2)).sort(dSort):docsOf(g);V={list:L,i:Math.max(0,L.findIndex(d=>d.id===id))};$('#viewer').classList.add('on');showDoc()}
 const closeV=()=>{$('#viewer').classList.remove('on');$('#vb').innerHTML=''};
+// 單據檢視：左右滑動換上一張／下一張；放大時不切換，讓手指拖曳看細節
+const RM=()=>matchMedia('(prefers-reduced-motion: reduce)').matches;
+function vgo(dir){const n=V.i+dir;if(!V.list||n<0||n>=V.list.length)return false;V.i=n;showDoc();return true}
+function vslide(dir){const vb=$('#vb');if(RM()){vb.style.transform='';return}vb.style.transition='none';vb.style.transform='translateX('+(dir*48)+'px)';vb.style.opacity='.3';vb.offsetWidth;vb.style.transition='transform .22s cubic-bezier(.2,.8,.2,1),opacity .22s';vb.style.transform='';vb.style.opacity=''}
+{const vb=$('#vb');let sw=null;
+  vb.addEventListener('touchstart',e=>{sw=e.touches.length===1&&!vb.classList.contains('z')?{x:e.touches[0].clientX,y:e.touches[0].clientY,dx:0,h:null}:null},{passive:true});
+  vb.addEventListener('touchmove',e=>{if(!sw)return;const dx=e.touches[0].clientX-sw.x,dy=e.touches[0].clientY-sw.y;if(sw.h===null&&(Math.abs(dx)>8||Math.abs(dy)>8))sw.h=Math.abs(dx)>Math.abs(dy)*1.2&&vb.scrollWidth<=vb.clientWidth+2;if(!sw.h)return;e.preventDefault();sw.dx=dx;const edge=(dx>0&&V.i===0)||(dx<0&&V.i===V.list.length-1);vb.style.transition='none';vb.style.transform='translateX('+dx*(edge?.25:.6)+'px)'},{passive:false});
+  const end=()=>{if(!sw)return;const {dx,h}=sw;sw=null;if(!h)return;if(Math.abs(dx)>60&&vgo(dx<0?1:-1))return vslide(dx<0?1:-1);vb.style.transition='transform .2s ease-out';vb.style.transform=''};
+  vb.addEventListener('touchend',end);vb.addEventListener('touchcancel',end);
+}
 $('#viewer').addEventListener('click',async e=>{
   const b=e.target.closest('[data-v]');
   if(e.target.tagName==='IMG'){$('#vb').classList.toggle('z');return}
   if(!b)return;const v=b.dataset.v;
   if(v==='close')return closeV();
-  if(v==='prev'&&V.i>0){V.i--;return showDoc()}
-  if(v==='next'&&V.i<V.list.length-1){V.i++;return showDoc()}
+  if(v==='prev'&&vgo(-1))return vslide(-1);
+  if(v==='next'&&vgo(1))return vslide(1);
   if(v==='del'){
     if(!b.dataset.sure){b.dataset.sure=1;b.textContent='再按一次確定';return}
     const d=V.list[V.i];
@@ -875,7 +922,8 @@ async function save(e){
       w=db.doc('trip/meta').set({...S.meta,rate:+fd.get('rate')||0,members,payBy});
     }else{
       const o={};F[cur.coll].forEach(([k,,t])=>{o[k]=t==='chips'?fd.getAll(k):t==='assign'?(fd.get('wm')==='p'?fd.getAll(k):String(fd.get('wm'))):(fd.get(k)??'').toString().trim()});
-      if(cur.coll==='items'){o.day=+o.day;o.order=cur.x.order??Date.now();const L=dayList(o.day).filter(x=>x.id!==cur.id);if(cur.x.pos!=null&&+cur.x.day===o.day)o.pos=cur.x.pos;else if(L.some(x=>x.pos!=null))o.pos=Math.max(...L.map(x=>x.pos??0))+1}
+      if(cur.coll==='items'){o.alt=fd.get('alt')==='1';o.day=+o.day;o.order=cur.x.order??Date.now();const L=dayList(o.day).filter(x=>x.id!==cur.id);if(cur.x.pos!=null&&+cur.x.day===o.day)o.pos=cur.x.pos;else if(L.some(x=>x.pos!=null))o.pos=Math.max(...L.map(x=>x.pos??0))+1}
+      if(cur.coll==='reports'){o.by=cur.x.by||me||'';o.ts=cur.x.ts||Date.now();o.st=cur.x.st||'new';o.reply=cur.x.reply||'';o.ua=String(navigator.userAgent).slice(0,180);o.w=innerWidth;o.sa=standalone;o.th=thm()||'system'}
       if(cur.coll==='info'){const p={wd:fd.getAll('wd').map(Number).sort((a,b)=>a-b),t1:String(fd.get('wt1')||''),t2:String(fd.get('wt2')||''),wx:String(fd.get('wx')||'').trim()};o.wd=p.wd;o.wt1=p.t1;o.wt2=p.t2;o.wx=p.wx;o.when=genWhen(p,o.kind)}
       if(cur.coll==='exp'){o.amount=+o.amount||0;o.ts=cur.x.ts??Date.now();o.day=o.day?+o.day:''}
       if(cur.coll==='info'||cur.coll==='pack'||cur.coll==='notes'||cur.coll==='polls')o.order=cur.x.order??Date.now();
@@ -923,13 +971,13 @@ $('#sheet').addEventListener('click',async e=>{
   }
 });
 document.addEventListener('keydown',e=>{const on=$('#viewer').classList.contains('on');if(e.key==='Escape'){if(on)closeV();else close()}if(on&&e.key==='ArrowLeft'&&V.i>0){V.i--;showDoc()}if(on&&e.key==='ArrowRight'&&V.i<V.list.length-1){V.i++;showDoc()}});
-$('#nav').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.fab)return open({plan:'items',info:'info',money:'exp',list:{todo:'todos',poll:'polls',pack:'pack',note:'notes'}[seg]}[tab]);tab=b.dataset.t;location.hash=tab;render();$('#main').scrollTop=0});
+$('#nav').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.fab)return open({plan:'items',info:'info',money:'exp',list:{todo:'todos',poll:'polls',pack:'pack',note:'notes',bug:'reports'}[seg]}[tab]);tab=b.dataset.t;location.hash=tab;render();$('#main').scrollTop=0});
 $('#main').addEventListener('click',async e=>{
   const ds=e.target.closest('[data-slide]');if(ds){const sl=$('#slides');slideIdx=+ds.dataset.slide;sl.scrollTo({left:slideIdx*sl.clientWidth,behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'});document.querySelectorAll('.dots button').forEach((b,k)=>b.setAttribute('aria-current',k===slideIdx));return}
   if(e.target.closest('[data-grip]'))return;
   const dd=e.target.closest('.day');if(dd){day=+dd.dataset.d;return render()}
   const a=e.target.closest('[data-act]');
-  if(a){e.preventDefault();const t=a.dataset.act;if(t==='meta')return openMeta();if(t==='poll')return open('polls');if(t==='up')return openUp('');if(t==='myup')return openMyUp();if(t==='who')return openWho();if(t==='dayt')return openDayT();if(t==='grp')return openGrp(a.dataset.g);if(t==='packreset'){LS.set('okinawa-pack','[]');return render()}if(t==='key'){const v=($('#f_key')?.value||'').match(/([a-f0-9]{24,64})/);if(!v)return toast('連結不完整，請重新複製');LS.set('okinawa-key',v[1]);return location.replace(kUrl(v[1]))}if(t==='share'){try{await navigator.clipboard.writeText(shareUrl());toast('已複製秘密連結')}catch(e){toast(shareUrl())}return}if(t==='noinst'){LS.set('okinawa-inst','x');return render()}if(t==='install'&&deferred){deferred.prompt();deferred=null;return render()}}
+  if(a){e.preventDefault();const t=a.dataset.act;if(t==='meta')return openMeta();if(t==='poll')return open('polls');if(t==='up')return openUp('');if(t==='myup')return openMyUp();if(t==='who')return openWho();if(t==='dayt')return openDayT();if(t==='addalt')return open('items',null,{alt:true});if(t==='report')return open('reports',null,{page:'other'});if(t==='altin'){const x=S.items.find(i=>i.id===a.dataset.id);if(!x||!can())return;const L=dayList(+x.day),up={alt:false};if(L.some(i=>i.pos!=null))up.pos=Math.max(...L.map(i=>i.pos??0))+1;db.collection(COL('items')).doc(x.id).update(up).catch(saveErr);x.alt=false;if(up.pos!=null)x.pos=up.pos;render();return toast('已排進 '+DAYS[x.day-1][0]+' 行程')}if(t==='grp')return openGrp(a.dataset.g);if(t==='packreset'){LS.set('okinawa-pack','[]');return render()}if(t==='key'){const v=($('#f_key')?.value||'').match(/([a-f0-9]{24,64})/);if(!v)return toast('連結不完整，請重新複製');LS.set('okinawa-key',v[1]);return location.replace(kUrl(v[1]))}if(t==='share'){try{await navigator.clipboard.writeText(shareUrl());toast('已複製秘密連結')}catch(e){toast(shareUrl())}return}if(t==='noinst'){LS.set('okinawa-inst','x');return render()}if(t==='install'&&deferred){deferred.prompt();deferred=null;return render()}}
   const dc=e.target.closest('[data-doc]');if(dc)return openDoc(dc.dataset.doc,dc.dataset.g);
   const dkb=e.target.closest('[data-dk]');if(dkb){dk=dkb.dataset.dk;LS.set('okinawa-dk',dk);render();return}
   const sg=e.target.closest('[data-seg]');if(sg){seg=sg.dataset.seg;LS.set('okinawa-seg',seg);render();return}
@@ -1020,7 +1068,7 @@ async function boot(){
   const done=()=>{ready=true;slow=false;clearTimeout(t);render()};
   const qx=e=>{if(e?.code==='resource-exhausted'&&!quota){quota=true;render()}};
   db.doc('trip/meta').onSnapshot(s=>{if(quota&&!s.metadata.fromCache){quota=false}if(s.exists)S.meta={members:[],rate:0.21,days:[],...s.data()};if(!s.metadata.fromCache){if(!s.exists&&!tried){tried=true;migrate().then(ok=>{if(!ok){empty=true;done()}});return}empty=!s.exists;done()}else render()},e=>{qx(e);clearTimeout(t);slow=true;render()});
-  [['items','items'],['info','info'],['expenses','exp'],['todos','todos'],['polls','polls'],['docs','docs'],['notes','notes']].forEach(([c,k])=>db.collection(c).onSnapshot(q=>{S[k]=q.docs.map(d=>({id:d.id,...d.data()}));render();if(k==='docs')prefetch()},qx));
+  [['items','items'],['info','info'],['expenses','exp'],['todos','todos'],['polls','polls'],['docs','docs'],['notes','notes'],['reports','reports']].forEach(([c,k])=>db.collection(c).onSnapshot(q=>{S[k]=q.docs.map(d=>({id:d.id,...d.data()}));render();if(k==='docs')prefetch()},qx));
   // 共用行李範本只在第一次建立「我的行李」時讀一次，不再一直監聽（省讀取額度）
   if(!LS.get(MP))getDocs(fcol(fs,BASE+'pack')).then(q=>{S.pack=q.docs.map(d=>({id:d.id,...d.data()}));render()}).catch(qx);
 }
