@@ -319,7 +319,7 @@ label.save{display:grid;place-items:center}
 .addopt{display:inline-flex;align-items:center;gap:6px;margin-top:10px;min-height:40px;padding:0 4px;border:0;background:none;color:var(--g);font-size:15px;font-weight:800;cursor:pointer}
 .addopt svg{width:16px;height:16px}
 #upst{margin-top:12px;text-align:center;font-weight:800;color:var(--g);font-size:15px}
-.viewer{position:fixed;inset:0;z-index:11;background:#0b120ef5;color:#fff;display:none;flex-direction:column}
+.viewer{position:fixed;inset:0;z-index:11;background:#0b120e;color:#fff;display:none;flex-direction:column}
 .viewer.on{display:flex}
 .vbar{display:flex;align-items:center;gap:12px;padding:max(12px,env(safe-area-inset-top)) 16px 12px}
 .vbar div{flex:1}
@@ -327,11 +327,14 @@ label.save{display:grid;place-items:center}
 .vbar small{font-size:13px;opacity:.7}
 .vbar button,.vfoot button,.vfoot a{border:0;border-radius:999px;background:#ffffff1f;color:#fff;cursor:pointer;font:800 14px "Nunito","Noto Sans TC",sans-serif;min-height:40px;padding:0 16px;display:inline-grid;place-items:center;text-decoration:none}
 .vbar button{width:40px;padding:0}
-.vbody{flex:1;overflow:auto;display:grid;place-items:center;padding:0 12px;touch-action:pan-x pan-y pinch-zoom}
-.vbody img{max-width:100%;border-radius:8px;cursor:zoom-in;background:#fff}
-.vbody.z{place-items:start}.vbody.z img{max-width:none;width:220%;cursor:zoom-out}
-.vbody .pages{display:flex;flex-direction:column;gap:10px;align-items:center;align-self:start;padding-bottom:12px}.vbody canvas{border-radius:8px;background:#fff;max-width:100%}
-.vbody iframe{width:100%;height:100%;border:0;border-radius:8px;background:#fff}
+.vbody{flex:1;position:relative;overflow:hidden;touch-action:pan-y pinch-zoom}
+.vtrack{display:flex;gap:20px;height:100%;will-change:transform}
+.vs{flex:0 0 100%;height:100%;overflow:auto;display:grid;place-items:center;padding:0 12px;touch-action:pan-x pan-y pinch-zoom;overscroll-behavior:contain;will-change:transform}
+.vld{opacity:.7}
+.vs img{max-width:100%;border-radius:8px;cursor:zoom-in;background:#fff;-webkit-user-drag:none;user-select:none;-webkit-touch-callout:none}
+.vs.z{place-items:start}.vs.z img{max-width:none;width:220%;cursor:zoom-out}
+.vs .pages{display:flex;flex-direction:column;gap:10px;align-items:center;align-self:start;padding-bottom:12px}.vs canvas{border-radius:8px;background:#fff;max-width:100%}
+.vs iframe{width:100%;height:100%;border:0;border-radius:8px;background:#fff}
 .vfoot{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:12px 16px max(14px,env(safe-area-inset-bottom))}
 .vfoot span{font:800 14px Nunito,sans-serif;opacity:.8;font-variant-numeric:tabular-nums}
 .vfoot .vd{background:none;color:#ff8a6b}
@@ -808,12 +811,12 @@ async function upload(files){
 }
 $('#pane').addEventListener('change',e=>{if(e.target.id==='f_bk'&&e.target.files.length){backupRead(e.target.files[0]);e.target.value=''}if(e.target.id==='f_file'&&e.target.files.length)upload(e.target.files);if(e.target.id==='f_myfile'&&e.target.files.length)uploadMy(e.target.files)});
 const blobs={},bytes={};
-async function pdfPages(d,u8,vb){
+async function pdfPages(d,u8,vb,alive=()=>V.list[V.i]===d){
   pdfjs=pdfjs||await import(PJ+'pdf.min.mjs');
   pdfjs.GlobalWorkerOptions.workerSrc=PJ+'pdf.worker.min.mjs';
   const pdf=await pdfjs.getDocument({data:u8.slice()}).promise,w=Math.min(vb.clientWidth-24,900),box=document.createElement('div');box.className='pages';
   vb.innerHTML='';vb.append(box);
-  for(let i=1;i<=pdf.numPages;i++){if(V.list[V.i]!==d)return;const pg=await pdf.getPage(i),v1=pg.getViewport({scale:1}),sc=w/v1.width*Math.min(2.5,devicePixelRatio||1),vp=pg.getViewport({scale:sc}),c=document.createElement('canvas');c.width=vp.width;c.height=vp.height;c.style.width=w+'px';c.setAttribute('aria-label','第 '+i+' 頁');await pg.render({canvasContext:c.getContext('2d'),viewport:vp}).promise;box.append(c)}
+  for(let i=1;i<=pdf.numPages;i++){if(!alive())return;const pg=await pdf.getPage(i),v1=pg.getViewport({scale:1}),sc=w/v1.width*Math.min(2.5,devicePixelRatio||1),vp=pg.getViewport({scale:sc}),c=document.createElement('canvas');c.width=vp.width;c.height=vp.height;c.style.width=w+'px';c.setAttribute('aria-label','第 '+i+' 頁');await pg.render({canvasContext:c.getContext('2d'),viewport:vp}).promise;box.append(c)}
 }
 // 共用單據的原檔：第一次下載後存在這支手機（IndexedDB），之後離線也能開，也不用再讀資料庫
 const cdb=()=>new Promise((res,rej)=>{const q=indexedDB.open('okinawa-cache',1);q.onupgradeneeded=()=>q.result.createObjectStore('files',{keyPath:'id'});q.onsuccess=()=>res(q.result);q.onerror=()=>rej(q.error)});
@@ -849,43 +852,79 @@ async function getUrl(d){
   return blobs[d.id]=URL.createObjectURL(new Blob([u],{type:d.mime||'image/jpeg'}));
 }
 let V={list:[],i:0};
-async function showDoc(){
-  const d=V.list[V.i],vb=$('#vb');if(!d)return closeV();
-  const B=bk(d);
-  const nm=d.local?(d.title||PK[d.kind]||'我的單據'):dLabel(d);
-  $('#vt').textContent=nm;
+// （單據檢視的程式在下方 vMeta／showDoc）
+function openDoc(id,g){const L=g==='my'?[...MY].sort(mySort):g==='all'?[...S.docs].sort(dSort):g.startsWith('k:')?[...S.docs].filter(d=>dKind(d)===g.slice(2)).sort(dSort):docsOf(g);V={list:L,i:Math.max(0,L.findIndex(d=>d.id===id))};$('#viewer').classList.add('on');showDoc()}
+const closeV=()=>{$('#viewer').classList.remove('on');$('#vb').innerHTML='';vBusy=false};
+const RM=()=>matchMedia('(prefers-reduced-motion: reduce)').matches;
+// 單據檢視：做成像 iPhone 相片的輪播。前一張、這一張、下一張並排，手指拖多少畫面就跟多少，
+// 放手時依距離或速度決定要不要換張；往下拉可以關閉；點圖片放大後改成拖曳看細節
+const vName=d=>d.local?(d.title||PK[d.kind]||'我的單據'):dLabel(d);
+function vLink(d,u){const o=$('#vo');o.href=u;o.download=vName(d)+(d.type==='pdf'?'.pdf':'.jpg')}
+function vMeta(){
+  const d=V.list[V.i];if(!d)return;const B=bk(d);
+  $('#vt').textContent=vName(d);
   $('#vs').textContent=d.local?PK[d.kind]+'・只存在這支手機':[KIND[dKind(d)][0],B&&d.title&&d.title!==B.title?d.title:'',d.by?mem(d.by)+' 上傳':'',cached.has(d.id)?'離線可看':''].filter(x=>x&&x!=='—').join('・');
   $('#vn').textContent=(V.i+1)+' / '+V.list.length;
   document.querySelector('[data-v=prev]').disabled=V.i===0;document.querySelector('[data-v=next]').disabled=V.i===V.list.length-1;
   const del=document.querySelector('[data-v=del]');del.hidden=d.local?false:!can();delete del.dataset.sure;del.textContent='刪除';
-  const o=$('#vo');o.removeAttribute('href');o.textContent=d.type==='pdf'?'開啟 PDF':'開啟原檔';
-  vb.classList.remove('z');vb.innerHTML='<p style="opacity:.7">載入中…</p>';
-  try{
-    const u=await getUrl(d);if(V.list[V.i]!==d)return;
-    o.href=u;o.download=nm+(d.type==='pdf'?'.pdf':'.jpg');
-    if(d.type==='pdf'){try{await pdfPages(d,bytes[d.id],vb)}catch(e){vb.innerHTML='<iframe title="'+esc(nm)+'" src="'+u+'"></iframe>'}}
-    else vb.innerHTML='<img alt="'+esc(nm)+'" src="'+u+'">';
-  }catch(e){vb.innerHTML='<p style="opacity:.7">'+(navigator.onLine?'載入失敗，請再試一次':'離線中，連上網路後再打開')+'</p>'}
+  const o=$('#vo');o.removeAttribute('href');o.textContent=d.type==='pdf'?'開啟 PDF':'開啟原檔';if(blobs[d.id])vLink(d,blobs[d.id]);
 }
-function openDoc(id,g){const L=g==='my'?[...MY].sort(mySort):g==='all'?[...S.docs].sort(dSort):g.startsWith('k:')?[...S.docs].filter(d=>dKind(d)===g.slice(2)).sort(dSort):docsOf(g);V={list:L,i:Math.max(0,L.findIndex(d=>d.id===id))};$('#viewer').classList.add('on');showDoc()}
-const closeV=()=>{$('#viewer').classList.remove('on');$('#vb').innerHTML=''};
-// 單據檢視：左右滑動換上一張／下一張；放大時不切換，讓手指拖曳看細節
-const RM=()=>matchMedia('(prefers-reduced-motion: reduce)').matches;
-function vgo(dir){const n=V.i+dir;if(!V.list||n<0||n>=V.list.length)return false;V.i=n;showDoc();return true}
-function vslide(dir){const vb=$('#vb');if(RM()){vb.style.transform='';return}vb.style.transition='none';vb.style.transform='translateX('+(dir*48)+'px)';vb.style.opacity='.3';vb.offsetWidth;vb.style.transition='transform .22s cubic-bezier(.2,.8,.2,1),opacity .22s';vb.style.transform='';vb.style.opacity=''}
-{const vb=$('#vb');let sw=null;
-  vb.addEventListener('touchstart',e=>{sw=e.touches.length===1&&!vb.classList.contains('z')?{x:e.touches[0].clientX,y:e.touches[0].clientY,dx:0,h:null}:null},{passive:true});
-  vb.addEventListener('touchmove',e=>{if(!sw)return;const dx=e.touches[0].clientX-sw.x,dy=e.touches[0].clientY-sw.y;if(sw.h===null&&(Math.abs(dx)>8||Math.abs(dy)>8))sw.h=Math.abs(dx)>Math.abs(dy)*1.2&&vb.scrollWidth<=vb.clientWidth+2;if(!sw.h)return;e.preventDefault();sw.dx=dx;const edge=(dx>0&&V.i===0)||(dx<0&&V.i===V.list.length-1);vb.style.transition='none';vb.style.transform='translateX('+dx*(edge?.25:.6)+'px)'},{passive:false});
-  const end=()=>{if(!sw)return;const {dx,h}=sw;sw=null;if(!h)return;if(Math.abs(dx)>60&&vgo(dx<0?1:-1))return vslide(dx<0?1:-1);vb.style.transition='transform .2s ease-out';vb.style.transform=''};
+async function vLoad(el,d){
+  el.dataset.id=d.id;el.innerHTML='<p class="vld">載入中…</p>';
+  const alive=()=>el.isConnected&&el.dataset.id===d.id;
+  try{
+    const u=await getUrl(d);if(!alive())return;if(V.list[V.i]===d)vLink(d,u);
+    if(d.type==='pdf'){try{await pdfPages(d,bytes[d.id],el,alive)}catch(e){if(alive())el.innerHTML='<iframe title="'+esc(vName(d))+'" src="'+u+'"></iframe>'}}
+    else el.innerHTML='<img alt="'+esc(vName(d))+'" src="'+u+'" draggable="false">';
+  }catch(e){if(alive())el.innerHTML='<p class="vld">'+(navigator.onLine?'載入失敗，請再試一次':'離線中，連上網路後再打開')+'</p>'}
+}
+function vSlide(i){const el=document.createElement('div');el.className='vs';const d=V.list[i];if(d)vLoad(el,d);return el}
+const VG=20;let vBusy=false,vMoved=0;
+const vTrack=()=>$('#vb').firstElementChild,vCur=()=>vTrack()?.children[1];
+function vPos(px,anim){const tr=vTrack();if(!tr)return;const W=$('#vb').clientWidth;tr.style.transition=anim&&!RM()?'transform .34s cubic-bezier(.22,.9,.3,1)':'none';tr.style.transform='translate3d('+(px-(W+VG))+'px,0,0)'}
+function showDoc(){
+  const d=V.list[V.i];if(!d)return closeV();
+  const vb=$('#vb');vb.innerHTML='<div class="vtrack"></div>';vTrack().append(vSlide(V.i-1),vSlide(V.i),vSlide(V.i+1));
+  vBusy=false;vPos(0,false);vMeta();
+}
+function vShift(dir){
+  const tr=vTrack();V.i+=dir;
+  if(dir>0){tr.firstElementChild.remove();tr.append(vSlide(V.i+1))}else{tr.lastElementChild.remove();tr.prepend(vSlide(V.i-1))}
+  [...tr.children].forEach(s=>{s.classList.remove('z');s.scrollTop=0});vPos(0,false);vMeta();vBusy=false;
+}
+function vgo(dir){
+  if(vBusy||!V.list)return false;const n=V.i+dir;
+  if(n<0||n>=V.list.length){vPos(-dir*28,true);setTimeout(()=>vPos(0,true),170);return false}
+  vBusy=true;const W=$('#vb').clientWidth;vPos(-dir*(W+VG),true);setTimeout(()=>vShift(dir),RM()?0:340);return true;
+}
+{const vb=$('#vb'),vw=$('#viewer');let g=null;
+  const back=a=>{vw.style.background=a==null?'':'rgba(11,18,14,'+Math.max(0,a)+')';vw.querySelectorAll('.vbar,.vfoot').forEach(x=>x.style.opacity=a==null?'':a)};
+  vb.addEventListener('touchstart',e=>{const c=vCur();g=!vBusy&&c&&e.touches.length===1&&!c.classList.contains('z')?{x:e.touches[0].clientX,y:e.touches[0].clientY,ax:null,s:[[e.timeStamp,e.touches[0].clientX,e.touches[0].clientY]],dx:0,dy:0,c}:null},{passive:true});
+  vb.addEventListener('touchmove',e=>{
+    if(!g)return;if(e.touches.length!==1){g=null;vPos(0,true);return}
+    const t=e.touches[0],dx=t.clientX-g.x,dy=t.clientY-g.y;
+    if(g.ax===null&&(Math.abs(dx)>6||Math.abs(dy)>6)){g.ax=Math.abs(dx)>Math.abs(dy)?'x':(dy>0&&g.c.scrollTop<=0?'y':'n');if(g.ax==='n'){g=null;return}}
+    if(!g.ax)return;e.preventDefault();g.dx=dx;g.dy=dy;g.s.push([e.timeStamp,t.clientX,t.clientY]);if(g.s.length>6)g.s.shift();
+    if(g.ax==='x'){const edge=(dx>0&&V.i===0)||(dx<0&&V.i===V.list.length-1);vPos(edge?dx*.3:dx,false)}
+    else{const H=vb.clientHeight,p=Math.min(dy/H,1);g.c.style.transition='none';g.c.style.transform='translate3d('+dx*.4+'px,'+dy+'px,0) scale('+(1-p*.25)+')';back(1-p*1.2)}
+  },{passive:false});
+  const end=()=>{
+    if(!g)return;const {ax,dx,dy,s,c}=g;g=null;if(!ax)return;vMoved=Date.now();
+    const a=s[0],b=s[s.length-1],dt=Math.max(1,b[0]-a[0]),vx=(b[1]-a[1])/dt,vy=(b[2]-a[2])/dt,W=vb.clientWidth;
+    if(ax==='x'){const dir=dx<-W*.22||vx<-.35?1:dx>W*.22||vx>.35?-1:0;if(dir&&V.i+dir>=0&&V.i+dir<V.list.length)return vgo(dir);return vPos(0,true)}
+    if(dy>110||vy>.5){c.style.transition='transform .22s ease-in,opacity .22s';c.style.transform='translate3d(0,'+vb.clientHeight+'px,0) scale(.75)';c.style.opacity='0';back(0);setTimeout(()=>{closeV();back(null)},RM()?0:220);return}
+    c.style.transition='transform .3s cubic-bezier(.22,.9,.3,1)';c.style.transform='';back(null);
+  };
   vb.addEventListener('touchend',end);vb.addEventListener('touchcancel',end);
+  addEventListener('resize',()=>{if(vw.classList.contains('on')&&!vBusy)vPos(0,false)});
 }
 $('#viewer').addEventListener('click',async e=>{
   const b=e.target.closest('[data-v]');
-  if(e.target.tagName==='IMG'){$('#vb').classList.toggle('z');return}
+  if(e.target.tagName==='IMG'){if(Date.now()-vMoved>350)e.target.closest('.vs')?.classList.toggle('z');return}
   if(!b)return;const v=b.dataset.v;
   if(v==='close')return closeV();
-  if(v==='prev'&&vgo(-1))return vslide(-1);
-  if(v==='next'&&vgo(1))return vslide(1);
+  if(v==='prev')return vgo(-1);
+  if(v==='next')return vgo(1);
   if(v==='del'){
     if(!b.dataset.sure){b.dataset.sure=1;b.textContent='再按一次確定';return}
     const d=V.list[V.i];
@@ -970,7 +1009,7 @@ $('#sheet').addEventListener('click',async e=>{
     else{a.dataset.sure=1;a.textContent='再按一次確定刪除'}
   }
 });
-document.addEventListener('keydown',e=>{const on=$('#viewer').classList.contains('on');if(e.key==='Escape'){if(on)closeV();else close()}if(on&&e.key==='ArrowLeft'&&V.i>0){V.i--;showDoc()}if(on&&e.key==='ArrowRight'&&V.i<V.list.length-1){V.i++;showDoc()}});
+document.addEventListener('keydown',e=>{const on=$('#viewer').classList.contains('on');if(e.key==='Escape'){if(on)closeV();else close()}if(on&&e.key==='ArrowLeft')vgo(-1);if(on&&e.key==='ArrowRight')vgo(1)});
 $('#nav').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.fab)return open({plan:'items',info:'info',money:'exp',list:{todo:'todos',poll:'polls',pack:'pack',note:'notes',bug:'reports'}[seg]}[tab]);tab=b.dataset.t;location.hash=tab;render();$('#main').scrollTop=0});
 $('#main').addEventListener('click',async e=>{
   const ds=e.target.closest('[data-slide]');if(ds){const sl=$('#slides');slideIdx=+ds.dataset.slide;sl.scrollTo({left:slideIdx*sl.clientWidth,behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'});document.querySelectorAll('.dots button').forEach((b,k)=>b.setAttribute('aria-current',k===slideIdx));return}
