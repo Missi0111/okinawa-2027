@@ -138,6 +138,78 @@ body.dragging,body.dragging *{-webkit-user-select:none;user-select:none;cursor:g
 .it .m{flex:1}
 /* 備選地點 */
 .sh.alth{margin-top:28px}
+/* 註解（像 Figma 的留言泡泡） */
+.tr{flex:none;display:flex;align-items:center;gap:8px;max-width:60%}
+@media(max-width:369px){.tr .whoami{padding:4px}.tr .whoami span:last-child{display:none}}
+.tr .whoami{max-width:none;min-width:0}
+.cmb{flex:none;position:relative;width:40px;height:40px;border:0;border-radius:50%;background:var(--cell);box-shadow:var(--sh);color:var(--ink);display:grid;place-items:center;cursor:pointer;padding:0}
+.cmb svg{width:20px;height:20px}
+.cmb b{position:absolute;top:-4px;right:-6px;min-width:20px;height:20px;padding:0 5px;border-radius:10px;background:var(--g);color:light-dark(#fff,#08200f);font:800 11px/20px Nunito,sans-serif;text-align:center;box-shadow:0 0 0 2px var(--bg)}
+.cmb b.un{background:var(--coral);color:#fff}
+.cmpin i{position:absolute;width:10px;height:10px;border-radius:50%;background:var(--coral);box-shadow:0 0 0 2px var(--bg)}
+.it[data-e]{position:relative}
+.cmpin{position:absolute;top:-9px;right:-7px;z-index:2;display:flex;align-items:center;gap:4px;padding:3px;border:0;border-radius:18px 18px 18px 4px;background:var(--cell);box-shadow:0 4px 14px light-dark(#3b2f1a2e,#000a),0 0 0 1px var(--sep);color:var(--ink);cursor:pointer;min-height:36px;min-width:36px}
+.cmpin .av{width:30px;height:30px;font-size:13px;border-radius:15px 15px 15px 4px}
+.cmpin b{font:800 12px Nunito,sans-serif;padding-right:7px;font-variant-numeric:tabular-nums}
+.cmpin i{right:-2px;top:-2px}
+.cmpin.done{filter:grayscale(1);opacity:.55;box-shadow:0 0 0 1px var(--sep)}
+.cmpin.inl{position:relative;top:auto;right:auto;display:inline-flex;vertical-align:middle;margin:-6px 0 -6px 8px;min-height:0;min-width:0;padding:2px;box-shadow:0 0 0 1px var(--sep)}
+.cmpin.inl .av{width:24px;height:24px;font-size:11px;border-radius:12px 12px 12px 3px}
+.cmpin.inl b{padding-right:5px}
+body.cm #main [data-e=items],body.cm #main [data-e=info],body.cm #main [data-e=exp]{outline:2px dashed color-mix(in srgb,var(--g) 60%,transparent);outline-offset:-2px}
+body.cm #main .ls .r[data-e=exp]{border-radius:14px}
+#cmbar{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(max(12px,env(safe-area-inset-bottom)) + 82px);z-index:8;display:none;align-items:center;gap:12px;max-width:calc(100% - 32px);padding:6px 6px 6px 18px;border-radius:999px;background:var(--gd);color:#fff;font-size:14px;font-weight:800;white-space:nowrap;box-shadow:0 8px 24px light-dark(#14291d40,#000a)}
+#cmbar.on{display:flex}
+body.cm .toast{bottom:calc(max(12px,env(safe-area-inset-bottom)) + 140px)}
+#cmbar span{overflow:hidden;text-overflow:ellipsis}
+#cmbar button{flex:none;border:0;border-radius:999px;background:#fff;color:var(--gd);font:inherit;min-height:36px;padding:0 16px;cursor:pointer}
+.cmh{display:flex;align-items:flex-start;gap:12px;padding:4px 2px 14px;border-bottom:1px solid var(--sep)}
+.cmh .m{flex:1}
+.cmh small{display:block;font-size:13px;color:var(--sec);font-weight:700}
+.cmh b{display:block;font-size:17px;font-weight:800;overflow-wrap:anywhere}
+.cmok{display:inline-flex;align-items:center;gap:4px;margin-top:4px;font-size:13px;font-weight:800;color:light-dark(var(--gd),var(--g))}
+.cmok svg{width:14px;height:14px}
+.cmres{flex:none;display:inline-flex;align-items:center;gap:6px;border:0;border-radius:999px;min-height:36px;padding:0 14px;background:color-mix(in srgb,var(--g) 16%,transparent);color:light-dark(var(--gd),var(--g));font:inherit;font-size:13px;font-weight:800;cursor:pointer;white-space:nowrap}
+.cmres svg{width:14px;height:14px}
+.cmres.on{background:var(--cell2);color:var(--sec)}
+.cml{padding:6px 0 12px}
+.cme{margin:18px 4px;color:var(--sec);font-size:14px;line-height:1.6;text-align:center}
+.cmm{display:flex;gap:10px;padding:12px 2px}
+.cmm .av{width:32px;height:32px;font-size:13px;margin-top:2px}
+.cmb2{flex:1}
+.cmw{display:flex;align-items:baseline;gap:8px}
+.cmw b{font-size:14px;font-weight:800}
+.cmw small{font-size:12px;color:var(--sec);font-weight:700;font-variant-numeric:tabular-nums}
+.cmdel{margin-left:auto;border:0;background:none;color:var(--sec);font:inherit;font-size:12px;font-weight:800;padding:4px 0 4px 8px;min-height:28px;cursor:pointer}
+.cmdel[data-sure]{color:var(--coral)}
+.cmm p{margin:2px 0 0;font-size:15px;line-height:1.6;white-space:pre-wrap;overflow-wrap:anywhere}
+.cmm .at,.cmx .at{color:light-dark(var(--gd),var(--g));font-weight:800}
+.cmc{position:sticky;bottom:0;z-index:1;margin:0 -18px;padding:8px 18px 4px;background:var(--bg)}
+.cmbox{border-radius:22px;background:var(--cell);box-shadow:inset 0 0 0 1.5px var(--sep)}
+.cmbox:focus-within{box-shadow:inset 0 0 0 2px var(--g)}
+.cmbox textarea{display:block;width:100%;min-height:52px;max-height:30vh;border:0;background:none;padding:14px 16px 6px;font-size:16px;line-height:1.5;resize:none;outline:0;field-sizing:content}
+.cmbox textarea:focus-visible{outline:0}
+.cmbox textarea::placeholder{color:var(--sec);opacity:.8}
+.cmtl{display:flex;align-items:center;justify-content:space-between;padding:4px 8px 8px 6px;border-top:1px solid var(--sep);margin:0 8px}
+.cmi{width:40px;height:40px;border:0;border-radius:50%;background:none;color:var(--sec);display:grid;place-items:center;cursor:pointer}
+.cmi[aria-expanded=true]{background:var(--cell2);color:var(--ink)}
+.cmi svg{width:22px;height:22px}
+.cmsend{width:40px;height:40px;border:0;border-radius:50%;background:var(--g);color:light-dark(#fff,#08200f);display:grid;place-items:center;cursor:pointer;padding:0}
+.cmsend svg{width:20px;height:20px}
+.cmsend:disabled{background:var(--cell2);color:var(--sec);cursor:default}
+.cmat{display:flex;gap:6px;overflow-x:auto;padding:2px 2px 10px;scrollbar-width:none}
+.cmat[hidden]{display:none}
+.cmat button{flex:none;display:flex;align-items:center;gap:6px;border:0;border-radius:999px;background:var(--cell);box-shadow:inset 0 0 0 1px var(--sep);padding:3px 12px 3px 3px;min-height:36px;font:inherit;font-size:14px;font-weight:800;color:var(--ink);cursor:pointer}
+.cmat .av{width:28px;height:28px;font-size:12px}
+.cmi2{margin-top:4px}
+.cmr{width:100%;border:0;background:none;text-align:left;font:inherit;color:inherit;cursor:pointer}
+.cmr .m{min-width:0}
+.cmr .t1{overflow-wrap:anywhere}
+.cmx{display:-webkit-box;-webkit-line-clamp:1;-webkit-box-orient:vertical;overflow:hidden;overflow-wrap:anywhere}
+.cmu{display:inline-block;margin-left:6px;padding:0 7px;border-radius:999px;background:var(--coral);color:#fff;font-style:normal;font-size:11px;font-weight:800;line-height:18px}
+.cmdone summary{display:flex;justify-content:space-between;align-items:baseline;margin:22px 4px 10px;cursor:pointer;list-style:none;font-weight:800;color:var(--sec)}
+.cmdone summary::-webkit-details-marker{display:none}
+.cmdone summary span:first-child{font-size:17px}
 /* 問題回報 */
 .rpi{padding:18px}
 .rpi b{display:block;font-size:16px;font-weight:800}
@@ -386,7 +458,7 @@ const DAYS=[['D1','二',27],['D2','三',28],['D3','四',29],['D4','五',30],['D5
 const PAL=['--lime','--peach','--lilac','--sky','--butter'];
 const KIND={flight:['航班','--lilac','<path d="M10 14l-6 2 1 2 6-1 3 5h2l-1-6 6-3a1.5 1.5 0 00-1-3l-6 2-5-6H7l2 7z" fill="currentColor"/>'],hotel:['住宿','--peach','<path d="M3 18V7M3 14h18v4M21 14v-2a3 3 0 00-3-3h-7v5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><circle cx="7" cy="11.5" r="1.8" fill="currentColor"/>'],car:['交通','--lime','<path d="M4 16V9a3 3 0 013-3h10a3 3 0 013 3v7zM4 12h16M7 16v2M17 16v2" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>'],food:['餐廳','--sky','<path d="M7 3v8M5 3v5a2 2 0 004 0V3M7 11v10M16 3c-2 0-3 2.5-3 6 0 2 1 3 3 3v9M16 3v18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>'],other:['其他','--butter','<path d="M12 8v5M12 16.5v.01" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/><circle cx="12" cy="12" r="8.5" fill="none" stroke="currentColor" stroke-width="2"/>']};
 const ST=['已訂','待訂','考慮中','—'];
-const S={meta:{members:[],rate:0.21,days:[]},items:[],info:[],exp:[],todos:[],polls:[],docs:[],pack:[],notes:[],reports:[]};
+const S={meta:{members:[],rate:0.21,days:[]},items:[],info:[],exp:[],todos:[],polls:[],docs:[],pack:[],notes:[],reports:[],comments:[]};
 const TRIP=['2027-04-27','2027-04-28','2027-04-29','2027-04-30','2027-05-01','2027-05-02'];
 const ymd=(t=new Date())=>t.getFullYear()+'-'+String(t.getMonth()+1).padStart(2,'0')+'-'+String(t.getDate()).padStart(2,'0');
 const tripDay=()=>TRIP.indexOf(ymd())+1;
@@ -429,7 +501,7 @@ function status(){
   if(slow&&!ready)return '<div class="warn">目前離線，顯示的是手機裡暫存的資料。修改會在恢復網路後自動同步。</div>';
   return '';
 }
-const top=(k,t)=>'<div class="top"><div><small>'+k+'</small><h1>'+t+'</h1></div>'+(S.meta.members.length?'<button type="button" class="whoami" data-act="who" aria-label="切換我是誰"><span class="av" style="background:var('+(me?ci(me):'--cell2')+')">'+(me?ini(me):'?')+'</span><span>'+(me?esc(mem(me)):'我是誰？')+'</span></button>':'')+'</div>'+status();
+const top=(k,t)=>'<div class="top"><div><small>'+k+'</small><h1>'+t+'</h1></div>'+(S.meta.members.length?'<div class="tr">'+cmTop()+'<button type="button" class="whoami" data-act="who" aria-label="切換我是誰"><span class="av" style="background:var('+(me?ci(me):'--cell2')+')">'+(me?ini(me):'?')+'</span><span>'+(me?esc(mem(me)):'我是誰？')+'</span></button></div>':'')+'</div>'+status();
 const ini=id=>esc((mem(id).split('・').pop().trim()||'?')[0]);
 const ci=id=>PAL[Math.max(0,S.meta.members.findIndex(m=>m.id===id))%PAL.length];
 const sortI=(a,b)=>a.time&&b.time&&a.time!==b.time?(a.time<b.time?-1:1):(a.order||0)-(b.order||0);
@@ -461,10 +533,10 @@ function vPlan(){
   const dt=esc(S.meta.days[day-1]||'第 '+day+' 天');
   h+='<div class="sh"><h2>'+(can()?'<button type="button" class="dt" data-act="dayt" aria-label="編輯每日標題">'+dt+'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h4L19 9l-4-4L4 16z"/><path d="M13.5 6.5l4 4"/></svg></button>':dt)+'</h2><span>'+(day<5?'4':'5')+'/'+DAYS[day-1][2]+'・'+L.length+' 站</span></div>';
   const AL=altList(day);
-  h+=L.length?'<div class="plist" data-dl="items">'+L.map((x,i)=>'<div class="it'+(i===nx?' nx':i===cu?' cu':past(x,i)?' past':'')+'" data-e="items" data-id="'+esc(x.id)+'"><span class="dot" style="background:var('+PAL[i%PAL.length]+')">'+(i+1)+'</span><div class="m">'+(i===nx?'<span class="nxb">下一站</span>':i===cu?'<span class="nxb cub">現在</span>':'')+'<b>'+esc(x.title)+'</b>'+(x.time||x.dur?'<div class="meta">'+(x.time?'<span>'+esc(x.time)+'</span>':'')+(x.dur?'<span>'+esc(x.dur)+'</span>':'')+'</div>':'')+(x.note?'<p>'+esc(x.note)+'</p>':'')+(x.place?'<a class="link" target="_blank" rel="noopener" href="https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(x.place)+'">'+pin+esc(x.place)+'</a>':'')+'</div>'+(can()&&L.length>1?'<button type="button" class="grip" data-grip aria-label="拖曳調整順序（也可用上下鍵）">'+grip+'</button>':can()?go:'')+'</div>').join('')+'</div>':'<div class="card"><p class="empty">這天還沒有安排，按下方＋新增</p></div>';
+  h+=L.length?'<div class="plist" data-dl="items">'+L.map((x,i)=>'<div class="it'+(i===nx?' nx':i===cu?' cu':past(x,i)?' past':'')+'" data-e="items" data-id="'+esc(x.id)+'">'+cmPin('items',x.id)+'<span class="dot" style="background:var('+PAL[i%PAL.length]+')">'+(i+1)+'</span><div class="m">'+(i===nx?'<span class="nxb">下一站</span>':i===cu?'<span class="nxb cub">現在</span>':'')+'<b>'+esc(x.title)+'</b>'+(x.time||x.dur?'<div class="meta">'+(x.time?'<span>'+esc(x.time)+'</span>':'')+(x.dur?'<span>'+esc(x.dur)+'</span>':'')+'</div>':'')+(x.note?'<p>'+esc(x.note)+'</p>':'')+(x.place?'<a class="link" target="_blank" rel="noopener" href="https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(x.place)+'">'+pin+esc(x.place)+'</a>':'')+'</div>'+(can()&&L.length>1?'<button type="button" class="grip" data-grip aria-label="拖曳調整順序（也可用上下鍵）">'+grip+'</button>':can()?go:'')+'</div>').join('')+'</div>':'<div class="card"><p class="empty">這天還沒有安排，按下方＋新增</p></div>';
   // 備選地點：想去但還沒排進行程的地方，不算站數、不參與「下一站」
   h+='<div class="sh alth"><h2>備選地點</h2>'+(can()?'<button type="button" data-act="addalt">＋ 新增備選</button>':'<span>'+AL.length+' 個</span>')+'</div>';
-  h+=AL.length?'<div class="plist alts">'+AL.map(x=>'<div class="it alt" data-e="items" data-id="'+esc(x.id)+'"><span class="dot" aria-hidden="true">'+pin+'</span><div class="m"><b>'+esc(x.title)+'</b>'+(x.time||x.dur?'<div class="meta">'+(x.time?'<span>'+esc(x.time)+'</span>':'')+(x.dur?'<span>'+esc(x.dur)+'</span>':'')+'</div>':'')+(x.note?'<p>'+esc(x.note)+'</p>':'')+(x.place?'<a class="link" target="_blank" rel="noopener" href="https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(x.place)+'">'+pin+esc(x.place)+'</a>':'')+'</div>'+(can()?'<button type="button" class="altin" data-act="altin" data-id="'+esc(x.id)+'" aria-label="把'+esc(x.title)+'排進行程">排進行程</button>':'')+'</div>').join('')+'</div>':'<div class="card"><p class="empty">想去但還沒排進行程的地方，可以先放這裡</p></div>';
+  h+=AL.length?'<div class="plist alts">'+AL.map(x=>'<div class="it alt" data-e="items" data-id="'+esc(x.id)+'">'+cmPin('items',x.id)+'<span class="dot" aria-hidden="true">'+pin+'</span><div class="m"><b>'+esc(x.title)+'</b>'+(x.time||x.dur?'<div class="meta">'+(x.time?'<span>'+esc(x.time)+'</span>':'')+(x.dur?'<span>'+esc(x.dur)+'</span>':'')+'</div>':'')+(x.note?'<p>'+esc(x.note)+'</p>':'')+(x.place?'<a class="link" target="_blank" rel="noopener" href="https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(x.place)+'">'+pin+esc(x.place)+'</a>':'')+'</div>'+(can()?'<button type="button" class="altin" data-act="altin" data-id="'+esc(x.id)+'" aria-label="把'+esc(x.title)+'排進行程">排進行程</button>':'')+'</div>').join('')+'</div>':'<div class="card"><p class="empty">想去但還沒排進行程的地方，可以先放這裡</p></div>';
   return h;
 }
 const altList=d=>S.items.filter(x=>+x.day===d&&x.alt).sort((a,b)=>(a.order||0)-(b.order||0));
@@ -498,7 +570,7 @@ function vInfo(){
   for(const k of Object.keys(KIND)){
     const L=S.info.filter(x=>x.kind===k).sort((a,b)=>(a.order||0)-(b.order||0));
     if(!L.length)continue;
-    h+='<div class="sh"><h2>'+KIND[k][0]+'</h2><span>'+L.filter(x=>x.status==='已訂').length+' / '+L.length+' 已訂</span></div>'+'<div class="plist" data-dl="info">'+L.map(x=>'<div class="it tint" style="background:var('+KIND[k][1]+')" data-e="info" data-id="'+esc(x.id)+'"><span class="ic"><svg viewBox="0 0 24 24">'+KIND[k][2]+'</svg></span><div class="m"><b>'+esc(x.title)+'</b>'+(x.when?'<div class="meta"><span style="background:var(--cell)">'+esc(x.when)+'</span></div>':'')+(x.detail?'<p style="color:var(--ink);opacity:.75">'+esc(x.detail)+'</p>':'')+(x.place?'<a class="link" style="color:var(--ink);margin-right:12px" target="_blank" rel="noopener" href="https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(x.place)+'">'+pin+esc(x.place)+'</a>':'')+(url(x.link)?'<a class="link" style="color:var(--ink)" target="_blank" rel="noopener" href="'+url(x.link)+'">'+esc(x.link.replace(/^https:\/\/(www\.)?/,'').replace(/\/$/,'').slice(0,40))+' ↗</a>':'')+att(x.id)+'</div>'+(x.status&&x.status!=='—'?'<span class="pill'+(x.status==='已訂'?' ok':x.status==='考慮中'?' mid':'')+'">'+esc(x.status)+'</span>':'')+dgrip(L.length)+'</div>').join('')+'</div>';
+    h+='<div class="sh"><h2>'+KIND[k][0]+'</h2><span>'+L.filter(x=>x.status==='已訂').length+' / '+L.length+' 已訂</span></div>'+'<div class="plist" data-dl="info">'+L.map(x=>'<div class="it tint" style="background:var('+KIND[k][1]+')" data-e="info" data-id="'+esc(x.id)+'">'+cmPin('info',x.id)+'<span class="ic"><svg viewBox="0 0 24 24">'+KIND[k][2]+'</svg></span><div class="m"><b>'+esc(x.title)+'</b>'+(x.when?'<div class="meta"><span style="background:var(--cell)">'+esc(x.when)+'</span></div>':'')+(x.detail?'<p style="color:var(--ink);opacity:.75">'+esc(x.detail)+'</p>':'')+(x.place?'<a class="link" style="color:var(--ink);margin-right:12px" target="_blank" rel="noopener" href="https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(x.place)+'">'+pin+esc(x.place)+'</a>':'')+(url(x.link)?'<a class="link" style="color:var(--ink)" target="_blank" rel="noopener" href="'+url(x.link)+'">'+esc(x.link.replace(/^https:\/\/(www\.)?/,'').replace(/\/$/,'').slice(0,40))+' ↗</a>':'')+att(x.id)+'</div>'+(x.status&&x.status!=='—'?'<span class="pill'+(x.status==='已訂'?' ok':x.status==='考慮中'?' mid':'')+'">'+esc(x.status)+'</span>':'')+dgrip(L.length)+'</div>').join('')+'</div>';
   }
   if(!S.info.length)h+='<div class="card"><p class="empty">還沒有資料，按下方＋新增</p></div>';
   if(noKey)return h;
@@ -539,7 +611,7 @@ function vMoney(){
   h+='<div class="sh"><h2>結算建議</h2><span>'+tr.length+' 筆轉帳</span></div><div class="card ls">'+(tr.length?tr.map(t=>'<div class="r"><span class="av" style="background:var('+ci(t[0])+')">'+ini(t[0])+'</span><div class="m"><div class="t1">'+esc(hl(t[0]))+'</div><div class="t2">'+(G[t[0]].length>1?'由 '+esc(mem(t[0]))+' ':'')+'轉給 '+esc(mem(t[1]))+(G[t[1]].length>1?'（'+esc(hl(t[1]))+'）':'')+'</div></div><span class="v">'+money(t[2])+'</span></div>').join(''):'<p class="empty">目前大家都打平</p>')+'</div>';
   h+='<div class="sh"><h2>'+(H.length<M.length?'各家收支':'每人收支')+'</h2><span>綠色＝別人要還</span></div><div class="card ls">'+H.map(id=>{const v=hn[id],w=Math.abs(v)/mx*50;return '<div class="r bal"><span class="t1">'+esc(hl(id))+'</span><div class="trk"><i style="left:'+(v<0?50-w:50)+'%;width:'+w+'%;background:'+(v<0?'var(--coral)':'var(--g)')+'"></i></div><span class="v" style="text-align:right;font-size:14px;color:'+(Math.abs(v)<1?'var(--sec)':v<0?'var(--coral)':'var(--g)')+'">'+(Math.abs(v)<1?'0':(v<0?'−':'+')+Math.round(Math.abs(v)).toLocaleString())+'</span></div>'}).join('')+'</div>';
   const E=[...S.exp].sort((a,b)=>(b.ts||0)-(a.ts||0));
-  h+='<div class="sh"><h2>花費明細</h2><span>'+E.length+' 筆</span></div><div class="card ls">'+(E.length?E.map(e=>'<div class="r" data-e="exp" data-id="'+esc(e.id)+'"><span class="av" style="background:var('+ci(e.payer)+')">'+ini(e.payer)+'</span><div class="m"><div class="t1">'+esc(e.title)+'</div><div class="t2">'+esc(mem(e.payer))+' 先付・'+(e.among||[]).length+' 人分'+(e.day?'・D'+esc(e.day):'')+'</div></div><span class="v">'+(e.cur==='JPY'?'¥'+(+e.amount).toLocaleString():money(e.amount))+'</span></div>').join(''):'<p class="empty">還沒有花費，誰先付錢就按＋記一筆</p>')+'</div>';
+  h+='<div class="sh"><h2>花費明細</h2><span>'+E.length+' 筆</span></div><div class="card ls">'+(E.length?E.map(e=>'<div class="r" data-e="exp" data-id="'+esc(e.id)+'"><span class="av" style="background:var('+ci(e.payer)+')">'+ini(e.payer)+'</span><div class="m"><div class="t1">'+esc(e.title)+cmPin('exp',e.id)+'</div><div class="t2">'+esc(mem(e.payer))+' 先付・'+(e.among||[]).length+' 人分'+(e.day?'・D'+esc(e.day):'')+'</div></div><span class="v">'+(e.cur==='JPY'?'¥'+(+e.amount).toLocaleString():money(e.amount))+'</span></div>').join(''):'<p class="empty">還沒有花費，誰先付錢就按＋記一筆</p>')+'</div>';
   return h;
 }
 let seg=['todo','poll','pack','note','bug'].includes(LS.get('okinawa-seg'))?LS.get('okinawa-seg'):'todo';
@@ -578,6 +650,92 @@ function vPack(){
 // 問題回報：旅伴寫下 App 的問題或建議；Claude 每天早晚整理，能修的 bug 直接修好並回覆
 const RST={new:['待處理','--butter'],working:['處理中','--sky'],fixed:['已修好','--lime'],ask:['等恬決定','--peach'],no:['不處理','--cell2']},RPG={plan:'行程',info:'訂位',money:'分帳',list:'清單',other:'整個 App'};
 const ago=t=>{if(!t)return '';const d=new Date(t);return (d.getMonth()+1)+'/'+d.getDate()+' '+String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0')};
+// 註解：像 Figma 的留言，釘在行程／訂位／花費卡片上。每張卡片一串對話，可以 @ 旅伴、標成已解決。
+// 資料都在 comments 集合：留言 {on:'items:<id>',by,text,ts,at:[成員]}；每串一份狀態 {on,th:true,done,doneBy,doneTs}
+const CMC={items:'行程',info:'訂位',exp:'花費'};
+const cmIco='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"><path d="M4 12a8 8 0 118 8H4z"/></svg>';
+const atIco='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="12" cy="12" r="3.6"/><path d="M15.6 12v1.6a2.6 2.6 0 005.2 0V12a8.8 8.8 0 10-3.4 6.9"/></svg>';
+const upIco='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5M6 11l6-6 6 6"/></svg>';
+let cmMode=false;
+const cmMsgs=on=>S.comments.filter(c=>!c.th&&c.on===on).sort((a,b)=>(a.ts||0)-(b.ts||0));
+const cmTh=on=>S.comments.find(c=>c.th&&c.on===on)||{};
+const cmTid=on=>'th_'+on.replace(/[^A-Za-z0-9_-]/g,'_');
+const cmSeen=()=>{try{return JSON.parse(LS.get('okinawa-cmseen')||'{}')||{}}catch(e){return {}}};
+const cmUnread=(on,L)=>{if(!me)return false;const s=cmSeen()[on]||0;return (L||cmMsgs(on)).some(c=>c.by!==me&&(c.at||[]).includes(me)&&(c.ts||0)>s)};
+function cmTarget(on){const [c,id]=on.split(':'),x=({items:S.items,info:S.info,exp:S.exp}[c]||[]).find(d=>d.id===id);
+  if(!x)return {k:CMC[c]||'',t:'（這張卡片已刪除）',gone:true};
+  const k=c==='items'?(x.alt?'備選地點':'行程')+(DAYS[x.day-1]?'・'+DAYS[x.day-1][0]:''):c==='info'?'訂位・'+(KIND[x.kind]||KIND.other||['訂位'])[0]:'花費';
+  return {k,t:x.title||'（未命名）'}}
+// 卡片角落的頭像泡泡：最後留言的人＋則數；已解決變灰；有人 @ 我還沒看就加紅點
+function cmPin(c,id){
+  const on=c+':'+id,L=cmMsgs(on);if(!L.length)return '';
+  const last=L[L.length-1],done=!!cmTh(on).done,un=cmUnread(on,L);
+  return '<button type="button" class="cmpin'+(done?' done':'')+(c==='exp'?' inl':'')+'" data-cm="'+esc(on)+'" aria-label="'+L.length+' 則註解'+(done?'（已解決）':'')+(un?'，有人提到你':'')+'"><span class="av" style="background:var('+ci(last.by)+')">'+ini(last.by)+'</span>'+(L.length>1?'<b>'+L.length+'</b>':'')+(un?'<i></i>':'')+'</button>'}
+function cmOpen(){const on=new Set(S.comments.filter(c=>!c.th).map(c=>c.on));return [...on].filter(o=>!cmTh(o).done)}
+function cmTop(){
+  const n=cmOpen().length,un=[...new Set(S.comments.filter(c=>!c.th).map(c=>c.on))].some(o=>cmUnread(o));
+  return '<button type="button" class="cmb" data-act="cmall" aria-label="註解'+(n?'，'+n+' 串未解決':'')+(un?'，有人提到你':'')+'">'+cmIco+(n||un?'<b'+(un?' class="un"':'')+'>'+(n||'@')+'</b>':'')+'</button>'}
+function cmBar(){
+  let b=$('#cmbar');
+  if(!b){b=document.createElement('div');b.id='cmbar';b.setAttribute('role','status');b.innerHTML='<span>點一張卡片來留言</span><button type="button">完成</button>';b.querySelector('button').onclick=()=>{cmMode=false;render()};document.body.append(b)}
+  const on=cmMode&&tab!=='list';b.classList.toggle('on',on);document.body.classList.toggle('cm',on);
+}
+const cmText=s=>{let h=esc(s);for(const m of [...S.meta.members].sort((a,b)=>b.name.length-a.name.length)){const k=esc('@'+m.name);h=h.split(k).join('<b class="at">'+k+'</b>')}return h};
+function cmList(on){
+  const L=cmMsgs(on);if(!L.length)return '<p class="cme">還沒有人留言。問問題、提想法都可以，按 @ 可以提到旅伴。</p>';
+  return L.map(c=>'<div class="cmm"><span class="av" style="background:var('+ci(c.by)+')">'+ini(c.by)+'</span><div class="cmb2"><div class="cmw"><b>'+esc(mem(c.by))+'</b><small>'+ago(c.ts)+'</small>'+(c.by===me&&can()?'<button type="button" class="cmdel" data-act="cmdel" data-id="'+esc(c.id)+'">刪除</button>':'')+'</div><p>'+cmText(c.text)+'</p></div></div>').join('')}
+function cmHead(on){
+  const g=cmTarget(on),th=cmTh(on),n=cmMsgs(on).length;
+  return '<div class="cmh"><div class="m"><small>'+esc(g.k)+'</small><b>'+esc(g.t)+'</b>'+(th.done&&n?'<span class="cmok">'+tick+'已解決'+(th.doneBy?'・'+esc(mem(th.doneBy)):'')+'</span>':'')+'</div>'+(n&&can()?'<button type="button" class="cmres'+(th.done?' on':'')+'" data-act="cmres">'+(th.done?'重新打開':tick+'標為已解決')+'</button>':'')+'</div>'}
+function openThread(on){
+  if(!db)return toast('還在連線，請稍等一下。');
+  cur={coll:'cm',on};const s=cmSeen();s[on]=Date.now();LS.set('okinawa-cmseen',JSON.stringify(s));
+  const mm=S.meta.members.filter(m=>m.id!==me);
+  openSheet(bar('註解')+'<div id="cmhd">'+cmHead(on)+'</div><div class="cml" id="cml">'+cmList(on)+'</div>'+(can()?'<div class="cmc"><div class="cmat" id="cmat" hidden>'+mm.map(m=>'<button type="button" data-at="'+esc(m.name)+'"><span class="av" style="background:var('+ci(m.id)+')">'+ini(m.id)+'</span>'+esc(m.name)+'</button>').join('')+'</div><div class="cmbox"><textarea id="cmt" rows="1" aria-label="留言" placeholder="留言，或按 @ 提到旅伴"></textarea><div class="cmtl"><button type="button" class="cmi" data-act="cmat" aria-label="提到旅伴" aria-expanded="false">'+atIco+'</button><button type="button" class="cmsend" data-act="cmsend" aria-label="送出" disabled>'+upIco+'</button></div></div></div>':'<p class="note">目前只能看，不能留言。</p>'));
+  cmPaint();cmBottom();render();
+}
+const cmBottom=()=>requestAnimationFrame(()=>{const p=$('#pane');p.scrollTop=p.scrollHeight});
+// 有新留言時只更新對話與標題，不動正在打字的輸入框
+function cmPaint(){
+  if(cur?.coll==='cmall')return openCmAll(true);
+  if(cur?.coll!=='cm')return;const l=$('#cml'),h=$('#cmhd');if(!l)return;
+  const p=$('#pane'),atEnd=p.scrollHeight-p.scrollTop-p.clientHeight<40;
+  h.innerHTML=cmHead(cur.on);l.innerHTML=cmList(cur.on);if(atEnd)cmBottom();
+  const s=cmSeen();s[cur.on]=Date.now();LS.set('okinawa-cmseen',JSON.stringify(s));
+}
+function openCmAll(keep){
+  const ons=[...new Set(S.comments.filter(c=>!c.th).map(c=>c.on))].map(on=>{const L=cmMsgs(on);return {on,L,last:L[L.length-1],done:!!cmTh(on).done}}).sort((a,b)=>(b.last.ts||0)-(a.last.ts||0));
+  const op=ons.filter(x=>!x.done),dn=ons.filter(x=>x.done);
+  const row=x=>{const g=cmTarget(x.on),un=cmUnread(x.on,x.L);return '<button type="button" class="r cmr" data-cm="'+esc(x.on)+'"><span class="av" style="background:var('+ci(x.last.by)+')">'+ini(x.last.by)+'</span><div class="m"><div class="t2">'+esc(g.k)+'・'+x.L.length+' 則'+(un?'<i class="cmu">提到你</i>':'')+'</div><div class="t1">'+esc(g.t)+'</div><div class="t2 cmx">'+esc(mem(x.last.by))+'：'+esc(x.last.text)+'</div></div>'+go+'</button>'};
+  const p=$('#pane'),st=keep?p.scrollTop:0;cur={coll:'cmall'};
+  openSheet(bar('註解')+'<div class="card rpi cmi2"><b>在卡片上討論</b><p>行程、訂位、花費的卡片都可以留言。問題解決了就標成「已解決」，泡泡會變灰。</p>'+(can()?'<button type="button" class="rpbtn" data-act="cmmode">＋ 在卡片上留言</button>':'')+'</div>'+
+    '<div class="sh"><h2>未解決</h2><span>'+op.length+' 串</span></div>'+(op.length?'<div class="card ls">'+op.map(row).join('')+'</div>':'<div class="card"><p class="empty">目前沒有未解決的註解</p></div>')+
+    (dn.length?'<details class="cmdone"><summary><span>已解決</span><span>'+dn.length+' 串</span></summary><div class="card ls">'+dn.map(row).join('')+'</div></details>':''));
+  if(keep)p.scrollTop=st;
+}
+function cmSend(){
+  const ta=$('#cmt'),text=ta?.value.trim();if(!text||!cur?.on)return;
+  if(!me){toast('先選「我是誰」，大家才知道是誰留言');return openWho()}
+  const at=S.meta.members.filter(m=>m.id!==me&&text.includes('@'+m.name)).map(m=>m.id),on=cur.on;
+  db.collection('comments').doc().set({on,by:me,text,ts:Date.now(),at}).catch(saveErr);
+  if(cmTh(on).done)db.collection('comments').doc(cmTid(on)).set({on,th:true,done:false,doneBy:'',doneTs:0}).catch(saveErr);
+  ta.value='';grow(ta);cmSync();$('#cmat').hidden=true;cmBottom();
+}
+const cmSync=()=>{const ta=$('#cmt'),b=$('#pane .cmsend');if(b)b.disabled=!ta?.value.trim()};
+function cmClick(e,a){
+  const c=e.target.closest('[data-cm]');if(c&&cur.coll==='cmall'){openThread(c.dataset.cm);return true}
+  const at=e.target.closest('[data-at]');
+  if(at){const ta=$('#cmt'),i=ta.selectionStart??ta.value.length,pre=ta.value.slice(0,i).replace(/@$/,''),ins='@'+at.dataset.at+' ';ta.value=pre+ins+ta.value.slice(i);const j=pre.length+ins.length;ta.focus();ta.setSelectionRange(j,j);$('#cmat').hidden=true;$('#pane [data-act=cmat]').setAttribute('aria-expanded','false');grow(ta);cmSync();return true}
+  const t=a?.dataset.act;if(!t)return false;
+  if(t==='cmmode'){close();cmMode=true;if(tab==='list'){tab='plan';location.hash=tab}render();return true}
+  if(t==='cmat'){const p=$('#cmat'),o=p.hidden;p.hidden=!o;a.setAttribute('aria-expanded',String(o));if(o)$('#cmt').focus();return true}
+  if(t==='cmsend'){cmSend();return true}
+  if(t==='cmres'){if(!me){toast('先選「我是誰」');openWho();return true}const d=!cmTh(cur.on).done;db.collection('comments').doc(cmTid(cur.on)).set({on:cur.on,th:true,done:d,doneBy:d?me:'',doneTs:d?Date.now():0}).catch(saveErr);toast(d?'已標為已解決':'已重新打開');if(d){close();render()}return true}
+  if(t==='cmdel'){if(!a.dataset.sure){a.dataset.sure=1;a.textContent='再按一次刪除';return true}db.collection('comments').doc(a.dataset.id).delete().catch(()=>toast('刪除失敗，請再試一次。'));return true}
+  return false;
+}
+document.addEventListener('input',e=>{if(e.target.id!=='cmt')return;cmSync();const v=e.target.value,i=e.target.selectionStart;if(v[i-1]==='@'&&(i<2||/\s/.test(v[i-2]))){$('#cmat').hidden=false;$('#pane [data-act=cmat]').setAttribute('aria-expanded','true')}});
+document.addEventListener('keydown',e=>{if(e.target.id==='cmt'&&e.key==='Enter'&&(e.metaKey||e.ctrlKey)&&!e.isComposing){e.preventDefault();cmSend()}});
 function vReports(){
   const L=[...S.reports].sort((a,b)=>(a.st==='new'?0:1)-(b.st==='new'?0:1)||(b.ts||0)-(a.ts||0)),open_=L.filter(r=>!r.st||r.st==='new'||r.st==='working').length;
   let h='<div class="card rpi"><b>App 有問題、想改什麼，寫在這裡</b><p>Claude 每天早晚各看一次。畫面跑版、按了沒反應這類問題會直接修好；新功能或改設計會先問恬。</p>'+(can()?'<button type="button" class="rpbtn" data-act="report">＋ 回報問題</button>':'')+'</div>';
@@ -623,6 +781,7 @@ function render(){
   if(noKey&&tab!=='plan')tab='plan';
   document.querySelectorAll('#nav button[data-t]').forEach(b=>b.setAttribute('aria-current',b.dataset.t===tab?'page':'false'));
   $('#main').innerHTML={plan:vPlan,info:vInfo,money:vMoney,list:vList}[tab]();
+  cmBar();
   if(wantScroll&&tab==='plan'&&day===tripDay()){const el=$('#main .it.cu')||$('#main .it.nx');if(el){wantScroll=false;setTimeout(()=>($('#main .it.cu')||$('#main .it.nx'))?.scrollIntoView({block:'center'}),120)}}
   fitNums();
   const sl=$('#slides');
@@ -716,7 +875,7 @@ function openWho(){
 // 外觀：空字串＝跟隨系統；選擇只存在這支手機
 const thm=()=>{try{return localStorage.getItem('okinawa-theme')||''}catch(e){return ''}};
 function setTheme(v){try{v?localStorage.setItem('okinawa-theme',v):localStorage.removeItem('okinawa-theme')}catch(e){}const r=document.documentElement;if(v)r.dataset.theme=v;else delete r.dataset.theme;const M=document.querySelectorAll('meta[name=theme-color]');if(M[0])M[0].content=v==='dark'?'#0f1511':'#f5f1ea';if(M[1])M[1].content=v==='light'?'#f5f1ea':'#0f1511'}
-const BKC=[['items','items'],['info','info'],['expenses','exp'],['todos','todos'],['polls','polls'],['notes','notes'],['pack','pack'],['reports','reports']];
+const BKC=[['items','items'],['info','info'],['expenses','exp'],['todos','todos'],['polls','polls'],['notes','notes'],['pack','pack'],['reports','reports'],['comments','comments']];
 const u8b64=u=>{let s='';for(let i=0;i<u.length;i+=0x8000)s+=String.fromCharCode.apply(null,u.subarray(i,i+0x8000));return btoa(s)};
 async function backupDL(){
   const st=$('#bkst');if(st)st.textContent='整理中…';
@@ -946,6 +1105,7 @@ const close=()=>{$('#sheet').classList.remove('on');cur=null};
 const COL=c=>c==='exp'?'expenses':c;
 async function save(e){
   e.preventDefault();if(!cur)return;
+  if(cur.coll==='cm'||cur.coll==='cmall')return;
   if(cur.coll==='who')return addMember();
   if(cur.coll==='up'||cur.coll==='myup')return;
   if(cur.coll==='grp'){const nm=String(new FormData($('#pane')).get('gname')||'').trim(),g=cur.g;if(!nm)return toast('請先填寫分類名稱');if(nm!==g){const G=grpList(),L=myPack();L.forEach(x=>{if((x.group||'其他')===g)x.group=nm});setMyPack(L);setGrp(G.includes(nm)?G.filter(x=>x!==g):G.map(x=>x===g?nm:x))}close();render();return}
@@ -991,6 +1151,7 @@ $('#pane').addEventListener('keydown',e=>{const r=e.target.closest('.orow');if(!
 $('#sheet').addEventListener('click',async e=>{
   const a=e.target.closest('[data-act]');
   if(e.target.id==='sheet'||a?.dataset.act==='close')return close();
+  if(cur?.coll==='cm'||cur?.coll==='cmall'){if(cmClick(e,a))return}
   if(a?.dataset.act==='addm')return addMember();
   if(a?.dataset.act==='bkdl')return backupDL();
   if(a?.dataset.act==='tclr'){const i=a.parentElement.querySelector('input');i.value='';i.dispatchEvent(new Event('input',{bubbles:true}));return}
@@ -1014,9 +1175,11 @@ $('#nav').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)
 $('#main').addEventListener('click',async e=>{
   const ds=e.target.closest('[data-slide]');if(ds){const sl=$('#slides');slideIdx=+ds.dataset.slide;sl.scrollTo({left:slideIdx*sl.clientWidth,behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'});document.querySelectorAll('.dots button').forEach((b,k)=>b.setAttribute('aria-current',k===slideIdx));return}
   if(e.target.closest('[data-grip]'))return;
+  const cmb=e.target.closest('[data-cm]');if(cmb){e.preventDefault();return openThread(cmb.dataset.cm)}
+  if(cmMode){const c=e.target.closest('[data-e]');if(c&&CMC[c.dataset.e]){e.preventDefault();return openThread(c.dataset.e+':'+c.dataset.id)}}
   const dd=e.target.closest('.day');if(dd){day=+dd.dataset.d;return render()}
   const a=e.target.closest('[data-act]');
-  if(a){e.preventDefault();const t=a.dataset.act;if(t==='meta')return openMeta();if(t==='poll')return open('polls');if(t==='up')return openUp('');if(t==='myup')return openMyUp();if(t==='who')return openWho();if(t==='dayt')return openDayT();if(t==='addalt')return open('items',null,{alt:true});if(t==='report')return open('reports',null,{page:'other'});if(t==='altin'){const x=S.items.find(i=>i.id===a.dataset.id);if(!x||!can())return;const L=dayList(+x.day),up={alt:false};if(L.some(i=>i.pos!=null))up.pos=Math.max(...L.map(i=>i.pos??0))+1;db.collection(COL('items')).doc(x.id).update(up).catch(saveErr);x.alt=false;if(up.pos!=null)x.pos=up.pos;render();return toast('已排進 '+DAYS[x.day-1][0]+' 行程')}if(t==='grp')return openGrp(a.dataset.g);if(t==='packreset'){LS.set('okinawa-pack','[]');return render()}if(t==='key'){const v=($('#f_key')?.value||'').match(/([a-f0-9]{24,64})/);if(!v)return toast('連結不完整，請重新複製');LS.set('okinawa-key',v[1]);return location.replace(kUrl(v[1]))}if(t==='share'){try{await navigator.clipboard.writeText(shareUrl());toast('已複製秘密連結')}catch(e){toast(shareUrl())}return}if(t==='noinst'){LS.set('okinawa-inst','x');return render()}if(t==='install'&&deferred){deferred.prompt();deferred=null;return render()}}
+  if(a){e.preventDefault();const t=a.dataset.act;if(t==='meta')return openMeta();if(t==='cmall')return openCmAll();if(t==='poll')return open('polls');if(t==='up')return openUp('');if(t==='myup')return openMyUp();if(t==='who')return openWho();if(t==='dayt')return openDayT();if(t==='addalt')return open('items',null,{alt:true});if(t==='report')return open('reports',null,{page:'other'});if(t==='altin'){const x=S.items.find(i=>i.id===a.dataset.id);if(!x||!can())return;const L=dayList(+x.day),up={alt:false};if(L.some(i=>i.pos!=null))up.pos=Math.max(...L.map(i=>i.pos??0))+1;db.collection(COL('items')).doc(x.id).update(up).catch(saveErr);x.alt=false;if(up.pos!=null)x.pos=up.pos;render();return toast('已排進 '+DAYS[x.day-1][0]+' 行程')}if(t==='grp')return openGrp(a.dataset.g);if(t==='packreset'){LS.set('okinawa-pack','[]');return render()}if(t==='key'){const v=($('#f_key')?.value||'').match(/([a-f0-9]{24,64})/);if(!v)return toast('連結不完整，請重新複製');LS.set('okinawa-key',v[1]);return location.replace(kUrl(v[1]))}if(t==='share'){try{await navigator.clipboard.writeText(shareUrl());toast('已複製秘密連結')}catch(e){toast(shareUrl())}return}if(t==='noinst'){LS.set('okinawa-inst','x');return render()}if(t==='install'&&deferred){deferred.prompt();deferred=null;return render()}}
   const dc=e.target.closest('[data-doc]');if(dc)return openDoc(dc.dataset.doc,dc.dataset.g);
   const dkb=e.target.closest('[data-dk]');if(dkb){dk=dkb.dataset.dk;LS.set('okinawa-dk',dk);render();return}
   const sg=e.target.closest('[data-seg]');if(sg){seg=sg.dataset.seg;LS.set('okinawa-seg',seg);render();return}
@@ -1107,7 +1270,7 @@ async function boot(){
   const done=()=>{ready=true;slow=false;clearTimeout(t);render()};
   const qx=e=>{if(e?.code==='resource-exhausted'&&!quota){quota=true;render()}};
   db.doc('trip/meta').onSnapshot(s=>{if(quota&&!s.metadata.fromCache){quota=false}if(s.exists)S.meta={members:[],rate:0.21,days:[],...s.data()};if(!s.metadata.fromCache){if(!s.exists&&!tried){tried=true;migrate().then(ok=>{if(!ok){empty=true;done()}});return}empty=!s.exists;done()}else render()},e=>{qx(e);clearTimeout(t);slow=true;render()});
-  [['items','items'],['info','info'],['expenses','exp'],['todos','todos'],['polls','polls'],['docs','docs'],['notes','notes'],['reports','reports']].forEach(([c,k])=>db.collection(c).onSnapshot(q=>{S[k]=q.docs.map(d=>({id:d.id,...d.data()}));render();if(k==='docs')prefetch()},qx));
+  [['items','items'],['info','info'],['expenses','exp'],['todos','todos'],['polls','polls'],['docs','docs'],['notes','notes'],['reports','reports'],['comments','comments']].forEach(([c,k])=>db.collection(c).onSnapshot(q=>{S[k]=q.docs.map(d=>({id:d.id,...d.data()}));render();if(k==='comments')cmPaint();if(k==='docs')prefetch()},qx));
   // 共用行李範本只在第一次建立「我的行李」時讀一次，不再一直監聽（省讀取額度）
   if(!LS.get(MP))getDocs(fcol(fs,BASE+'pack')).then(q=>{S.pack=q.docs.map(d=>({id:d.id,...d.data()}));render()}).catch(qx);
 }
